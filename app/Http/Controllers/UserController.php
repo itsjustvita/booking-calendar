@@ -103,7 +103,7 @@ class UserController extends Controller
         $categories = UserCategory::orderBy('name')->get();
 
         return Inertia::render('admin/users/edit', [
-            'user' => $user,
+            'user' => $user->load('category'),
             'categories' => $categories,
         ]);
     }
@@ -115,7 +115,7 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
             'role' => 'required|in:user,admin',
             'is_active' => 'boolean',
             'category_id' => 'nullable|exists:user_categories,id',
@@ -190,10 +190,11 @@ class UserController extends Controller
         }
 
         $user->update([
-            'is_active' => !$user->is_active,
+            'is_active' => ! $user->is_active,
         ]);
 
         $status = $user->is_active ? 'aktiviert' : 'deaktiviert';
+
         return redirect()->route('admin.users.index')->with('success', "Benutzer erfolgreich {$status}!");
     }
-} 
+}
