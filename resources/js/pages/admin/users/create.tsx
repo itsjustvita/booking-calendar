@@ -18,7 +18,7 @@ interface Props {
 }
 
 export default function AdminUsersCreate({ categories }: Props) {
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, transform, processing, errors } = useForm({
         name: '',
         email: '',
         password: '',
@@ -30,11 +30,11 @@ export default function AdminUsersCreate({ categories }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const submitData = {
+        transform((data) => ({
             ...data,
             category_id: data.category_id === 'none' ? null : data.category_id,
-        };
-        post('/admin/users', { data: submitData });
+        }));
+        post('/admin/users');
     };
 
     return (

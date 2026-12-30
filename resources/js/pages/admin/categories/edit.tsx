@@ -43,7 +43,7 @@ export default function CategoryEdit({ category }: Props) {
                         Zurück zu Einstellungen
                     </Button>
                     <div>
-                        <Heading>Kategorie bearbeiten</Heading>
+                        <Heading title="Kategorie bearbeiten" />
                         <p className="text-white/70 mt-2">Bearbeiten Sie die Kategorie "{category.name}"</p>
                     </div>
                 </div>
