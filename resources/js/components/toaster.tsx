@@ -29,6 +29,18 @@ export function Toaster() {
         [],
     );
 
+    // While a new version starts, the server answers instead of the app. Its page would open in a window that stays.
+    useEffect(
+        () =>
+            router.on('httpException', (event) => {
+                if ([502, 503, 504].includes(event.detail.response.status)) {
+                    event.preventDefault();
+                    setToast({ type: 'error', message: 'Die App ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal.' });
+                }
+            }),
+        [],
+    );
+
     useEffect(() => {
         if (toast?.type !== 'success') {
             return;

@@ -196,6 +196,23 @@ database/
 └── seeders/           # Sample data
 ```
 
+## 🚢 Deployment
+
+Every push to `main` goes online after the tests have passed (`.github/workflows/deploy.yml`). GitHub logs in to the server with a key that can only start `docker/deploy.sh`. The script builds the Docker image, copies the database and restarts the app. To go back to an earlier version, re-run all jobs of its workflow run.
+
+The server needs:
+
+- A checkout of this repository in `/opt/apps/huettenapp`, with a `.env` that contains `APP_NAME`, `APP_KEY`, `APP_URL` and the `MAIL_*` settings
+- An nginx in front of the app, see `docker/nginx-host-vhost.conf.beispiel`
+
+The repository needs the secrets `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY` and `SSH_KNOWN_HOSTS`.
+
+The copies of the database are in `storage/app/sicherungen` inside the container. This restores one of them:
+
+```bash
+docker compose -f docker-compose.prod.yml exec -u www-data app sh -c 'sqlite3 $DB_DATABASE ".restore storage/app/sicherungen/<file>"'
+```
+
 ## 🤝 Contributing
 
 1. Fork the repository

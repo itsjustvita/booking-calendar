@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // Auf dem Server erreicht nur der vorgeschaltete nginx die App. Den Hostnamen reicht er ungeprüft durch, deshalb zählt der nicht.
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+
         // Ein neues Passwort beendet alle anderen Anmeldungen des Kontos.
         $middleware->authenticateSessions();
 
