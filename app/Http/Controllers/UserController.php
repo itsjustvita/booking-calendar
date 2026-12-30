@@ -27,7 +27,8 @@ class UserController extends Controller
             ->withCount(['bookings', 'createdTodos', 'todoComments', 'createdCategories'])
             ->orderBy('is_active')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->append('has_password');
 
         return Inertia::render('admin/users/index', [
             'users' => $users,

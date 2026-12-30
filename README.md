@@ -171,6 +171,7 @@ npm run check        # Type checking
 
 # Database
 php artisan migrate:fresh --seed  # Reset database with sample data
+php artisan legacy:import dump.sql --dry-run  # Show what would be taken over from the old app (without --dry-run: do it)
 php artisan tinker                # Laravel REPL
 ```
 

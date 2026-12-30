@@ -54,6 +54,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user has been taken over from the old app and has not chosen a password yet.
+     */
+    public function withoutPassword(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'password' => null,
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

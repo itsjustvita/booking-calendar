@@ -7,6 +7,6 @@ declare global {
 
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
-        flashDataType: { toast?: Toast };
+        flashDataType: { toast?: Toast; accessLink?: string };
     }
 }

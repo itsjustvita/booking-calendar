@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Password;
 
 enum UserRole: string
 {
@@ -129,6 +130,25 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->is_active;
+    }
+
+    /**
+     * Check if the user has a password. Users from the old app choose one at their first login.
+     */
+    public function getHasPasswordAttribute(): bool
+    {
+        return $this->password !== null;
+    }
+
+    /**
+     * Create the personal link with which the user chooses the first password. It replaces the previous one.
+     */
+    public function createFirstLoginLink(): string
+    {
+        return route('first-login', [
+            'token' => Password::broker('first_login')->createToken($this),
+            'email' => $this->email,
+        ]);
     }
 
     /**

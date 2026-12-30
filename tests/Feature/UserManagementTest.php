@@ -38,6 +38,16 @@ it('listet alle Benutzer, noch nicht freigeschaltete zuerst', function () {
         ->where('users.1.id', $admin->id));
 });
 
+it('kennzeichnet Benutzer, die noch kein Passwort haben', function () {
+    $admin = User::factory()->admin()->create(['name' => 'Anna']);
+    User::factory()->withoutPassword()->create(['name' => 'Berta']);
+
+    $this->actingAs($admin)->get('/admin/users')->assertInertia(fn (Assert $page) => $page
+        ->where('users.0.has_password', true)
+        ->where('users.1.has_password', false)
+        ->missing('users.1.password'));
+});
+
 it('nennt vor dem Löschen, was mit dem Benutzer verloren geht', function () {
     $admin = User::factory()->admin()->create(['name' => 'Anna Admin']);
     $user = User::factory()->create(['name' => 'Bernd Benutzer']);

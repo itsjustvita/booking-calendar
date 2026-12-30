@@ -1,3 +1,4 @@
+import { AccessLinkDialog, type AccessLinkView } from '@/components/access-link-dialog';
 import { CategoryBadge } from '@/components/category-badge';
 import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
@@ -10,10 +11,11 @@ import AppLayout from '@/layouts/app-layout';
 import { formatCount, formatGermanDate } from '@/lib/utils';
 import { type SharedData, type User } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Eye, Pencil, Plus, Search, Trash2, UserCheck, UserX } from 'lucide-react';
+import { Eye, KeyRound, Mail, Pencil, Plus, Search, Trash2, UserCheck, UserX } from 'lucide-react';
 import { useState } from 'react';
 
 interface ListedUser extends User {
+    has_password: boolean;
     bookings_count: number;
     created_todos_count: number;
     todo_comments_count: number;
@@ -23,10 +25,22 @@ interface ListedUser extends User {
 export default function UserIndex({ users }: { users: ListedUser[] }) {
     const [search, setSearch] = useState('');
     const deletion = useDialogView<ListedUser>();
+    const access = useDialogView<AccessLinkView>();
 
     const term = search.trim().toLowerCase();
     const matches = users.filter(({ name, email }) => `${name} ${email}`.toLowerCase().includes(term));
     const inactive = users.filter((user) => !user.is_active).length;
+    const withoutPassword = users.filter((user) => user.is_active && !user.has_password);
+
+    const sendAccessLinks = () => {
+        if (
+            confirm(
+                `${formatCount(withoutPassword.length, 'Benutzer bekommt', 'Benutzer bekommen')} eine E-Mail mit dem Zugangslink. Jetzt verschicken?`,
+            )
+        ) {
+            router.post(route('admin.access-links.send'), { users: withoutPassword.map((user) => user.id) }, { preserveScroll: true });
+        }
+    };
 
     return (
         <AppLayout>
@@ -63,16 +77,29 @@ export default function UserIndex({ users }: { users: ListedUser[] }) {
                     </div>
                 </CardHeader>
                 <CardContent>
+                    {withoutPassword.length > 0 && (
+                        <div className="mb-2 flex flex-col gap-3 rounded-lg border border-white/20 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-white/90">
+                                {formatCount(withoutPassword.length, 'Benutzer hat', 'Benutzer haben')} noch kein Passwort. Es wird über einen
+                                persönlichen Zugangslink festgelegt.
+                            </p>
+                            <Button variant="light" onClick={sendAccessLinks} className="sm:shrink-0">
+                                <Mail />
+                                Zugangslinks verschicken
+                            </Button>
+                        </div>
+                    )}
                     {matches.length === 0 && <p className="py-4 text-sm text-white/80">Kein Benutzer passt zu „{search.trim()}“.</p>}
 
                     <ul className="divide-y divide-white/15">
                         {matches.map((user) => (
-                            <UserRow key={user.id} user={user} onDelete={() => deletion.show(user)} />
+                            <UserRow key={user.id} user={user} onAccessLink={() => access.show({ user })} onDelete={() => deletion.show(user)} />
                         ))}
                     </ul>
                 </CardContent>
             </Card>
 
+            <AccessLinkDialog dialog={access} />
             <DeleteUserDialog dialog={deletion} />
         </AppLayout>
     );
@@ -84,10 +111,11 @@ function toggleActive(user: User) {
 
 interface UserRowProps {
     user: ListedUser;
+    onAccessLink: () => void;
     onDelete: () => void;
 }
 
-function UserRow({ user, onDelete }: UserRowProps) {
+function UserRow({ user, onAccessLink, onDelete }: UserRowProps) {
     const isOwnAccount = usePage<SharedData>().props.auth.user.id === user.id;
 
     return (
@@ -97,6 +125,7 @@ function UserRow({ user, onDelete }: UserRowProps) {
                     <h3 className="font-semibold break-words">{user.name}</h3>
                     {isOwnAccount && <Badge className="border-white/30 bg-white/15 text-white">Ihr Konto</Badge>}
                     {!user.is_active && <Badge className="border-amber-300/40 bg-amber-500/25 text-amber-100">Inaktiv</Badge>}
+                    {!user.has_password && <Badge className="border-amber-300/40 bg-amber-500/25 text-amber-100">Noch kein Passwort</Badge>}
                     {user.role === 'admin' && <Badge className="border-white/30 bg-white/15 text-white">Administrator</Badge>}
                     {user.category && <CategoryBadge category={user.category} />}
                 </div>
@@ -111,6 +140,12 @@ function UserRow({ user, onDelete }: UserRowProps) {
                     <Button variant="light" onClick={() => toggleActive(user)}>
                         <UserCheck />
                         Freischalten
+                    </Button>
+                )}
+                {user.is_active && !user.has_password && (
+                    <Button variant="glass" onClick={onAccessLink}>
+                        <KeyRound />
+                        Zugangslink
                     </Button>
                 )}
                 <Button variant="glass" size="icon" asChild>

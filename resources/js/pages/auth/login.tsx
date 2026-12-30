@@ -57,6 +57,8 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     {processing ? 'Wird angemeldet …' : 'Anmelden'}
                 </Button>
             </form>
+
+            <p className="mt-6 text-sm text-white/80">Zum ersten Mal hier? Öffnen Sie den Zugangslink, den Sie vom Administrator bekommen haben.</p>
         </AuthLayout>
     );
 }
