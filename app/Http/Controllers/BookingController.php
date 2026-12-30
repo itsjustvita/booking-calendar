@@ -5,68 +5,22 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use App\Models\Booking;
+use App\Models\BookingStatus;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class BookingController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(): Response
-    {
-        return Inertia::render('bookings/index');
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(): Response
-    {
-        return Inertia::render('bookings/create');
-    }
-
     /**
      * Store a newly created resource in storage.
      */
     public function store(StoreBookingRequest $request): RedirectResponse
     {
-        $booking = Booking::create([
-            'user_id' => auth()->id(),
-            'titel' => $request->titel,
-            'beschreibung' => $request->beschreibung,
-            'start_datum' => $request->start_datum,
-            'end_datum' => $request->end_datum,
-            'status' => 'reserviert',
+        $request->user()->bookings()->create([
+            ...$request->validated(),
+            'status' => BookingStatus::RESERVIERT,
         ]);
 
         return redirect()->back()->with('success', 'Buchung erfolgreich erstellt!');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Booking $booking): Response
-    {
-        $this->authorize('view', $booking);
-
-        return Inertia::render('bookings/show', [
-            'booking' => $booking->load('user'),
-        ]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Booking $booking): Response
-    {
-        $this->authorize('update', $booking);
-
-        return Inertia::render('bookings/edit', [
-            'booking' => $booking->load('user'),
-        ]);
     }
 
     /**
@@ -74,14 +28,7 @@ class BookingController extends Controller
      */
     public function update(UpdateBookingRequest $request, Booking $booking): RedirectResponse
     {
-        $this->authorize('update', $booking);
-
-        $booking->update([
-            'titel' => $request->titel,
-            'beschreibung' => $request->beschreibung,
-            'start_datum' => $request->start_datum,
-            'end_datum' => $request->end_datum,
-        ]);
+        $booking->update($request->validated());
 
         return redirect()->back()->with('success', 'Buchung erfolgreich aktualisiert!');
     }
@@ -96,5 +43,29 @@ class BookingController extends Controller
         $booking->delete();
 
         return redirect()->back()->with('success', 'Buchung erfolgreich gelöscht!');
+    }
+
+    /**
+     * Mark the booking as confirmed
+     */
+    public function confirm(Booking $booking): RedirectResponse
+    {
+        $this->authorize('confirm', $booking);
+
+        $booking->update(['status' => BookingStatus::GEBUCHT]);
+
+        return redirect()->back()->with('success', 'Buchung bestätigt.');
+    }
+
+    /**
+     * Mark the booking as reserved again
+     */
+    public function reopen(Booking $booking): RedirectResponse
+    {
+        $this->authorize('confirm', $booking);
+
+        $booking->update(['status' => BookingStatus::RESERVIERT]);
+
+        return redirect()->back()->with('success', 'Bestätigung zurückgenommen.');
     }
 }

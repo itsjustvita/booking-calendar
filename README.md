@@ -7,22 +7,22 @@ A modern, intuitive cabin booking management system built with Laravel and React
 ### 🗓️ Advanced Calendar System
 
 - **Dual Calendar Views**: Dashboard mini-calendar and full-year calendar
-- **Half-Day Visualization**: Visual representation of arrival/departure days
-- **Smart Click Detection**: Intelligent position-based booking creation
+- **Half-Day Visualization**: Guests arrive in the afternoon and leave in the morning, so two bookings can share a day
+- **Quick Selection**: Choose the arrival day, then the departure day
 - **Real-time Availability**: Instant visual feedback on booking status
 
 ### 👥 Role-Based Access Control
 
 - **Admin Users**: Full access to all bookings and management features
-- **Guest Users**: Can create, view, and manage their own bookings only
-- **Flexible Permissions**: Granular control over booking operations
+- **Guest Users**: See the whole calendar, but create and manage only their own bookings
+- **New Accounts**: Can log in as soon as an admin has activated them
 
 ### 📅 Booking Management
 
-- **Easy Booking Creation**: Click on free calendar slots to create bookings
+- **Easy Booking Creation**: Click on free calendar days to create bookings
 - **Booking Details**: Comprehensive view of all booking information
 - **Overlap Prevention**: Smart validation to prevent booking conflicts
-- **Status Management**: Pending, confirmed, and cancelled booking states
+- **Status Management**: Bookings are reserved until an admin confirms them. After that only admins can change them
 
 ### 🎨 Modern UI/UX
 
@@ -126,36 +126,35 @@ After seeding, you can login with:
 ### Creating Bookings
 
 1. Navigate to Dashboard or Year Calendar
-2. Click on any free calendar day (left half = morning arrival, right half = afternoon)
+2. Click on the arrival day, then on the departure day
 3. Fill out the booking form with details
 4. Submit to create the booking
 
 ### Viewing Bookings
 
-1. Click on any booked day (blue colored)
+1. Click on any booked day
 2. View comprehensive booking details
 3. Edit or delete (if you have permissions)
 
 ### Managing Bookings
 
 - **Admins**: Can edit/delete any booking
-- **Guests**: Can only edit/delete their own bookings
+- **Guests**: Can edit/delete their own bookings until the end of the arrival day, unless they are confirmed
 - **Visual Status**: See booking status through color coding
 
 ## 🎨 Calendar Features
 
 ### Half-Day Visualization
 
-- **Arrival Days**: Left half free (green/transparent), right half booked (blue)
-- **Departure Days**: Left half booked (blue), right half free (green/transparent)
-- **Full Days**: Completely booked (blue)
-- **Free Days**: Completely free (transparent)
+- **Arrival Days**: Free in the morning (upper left), booked in the afternoon (lower right)
+- **Departure Days**: Booked in the morning (upper left), free in the afternoon (lower right)
+- **Changeover Days**: One booking ends and the next one starts
+- **Colors**: Each booking has the color of the guest's category
 
 ### Smart Interactions
 
-- **Position-Based Clicks**: Left click = morning, right click = afternoon
-- **Hover Tooltips**: Instant information about availability
-- **Seamless UX**: No dead zones, entire day is clickable
+- **Two Clicks**: The first one chooses the arrival day, the second one the departure day
+- **Changeover Days**: Show both bookings and allow new ones on the free half
 
 ## 🛠️ Development
 

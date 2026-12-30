@@ -9,8 +9,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Calendar, LayoutGrid, List, Menu, CheckSquare, Settings, Users } from 'lucide-react';
-
+import { Calendar, CheckSquare, LayoutGrid, List, Menu, Settings, Users } from 'lucide-react';
 
 const mainNavItems: NavItem[] = [
     {
@@ -62,12 +61,16 @@ export function AppHeader() {
                     <div className="lg:hidden">
                         <Sheet>
                             <SheetTrigger asChild>
-                                <Button variant="ghost" size="icon" className="mr-2 h-[34px] w-[34px] text-white hover:bg-white/20">
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Menü öffnen"
+                                    className="mr-2 h-[34px] w-[34px] text-white hover:bg-white/20"
+                                >
                                     <Menu className="h-5 w-5" />
                                 </Button>
                             </SheetTrigger>
                             <SheetContent side="left" className="glass-card flex h-full w-64 flex-col items-stretch justify-between">
-                                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
                                 <SheetHeader className="flex justify-start text-left">
                                     <SheetTitle className="text-white">Navigation</SheetTitle>
                                 </SheetHeader>
@@ -86,8 +89,8 @@ export function AppHeader() {
                                             ))}
                                             {auth?.user?.role === 'admin' && (
                                                 <>
-                                                    <div className="border-t border-white/20 pt-2 mt-2">
-                                                        <div className="text-xs font-medium text-white/50 px-2 mb-2">Administration</div>
+                                                    <div className="mt-2 border-t border-white/20 pt-2">
+                                                        <div className="mb-2 px-2 text-xs font-medium text-white/50">Administration</div>
                                                         {adminNavItems.map((item) => (
                                                             <Link
                                                                 key={item.title}
@@ -108,8 +111,6 @@ export function AppHeader() {
                         </Sheet>
                     </div>
 
-
-
                     {/* Desktop Navigation */}
                     <NavigationMenu className="hidden lg:flex">
                         <NavigationMenuList>
@@ -129,22 +130,23 @@ export function AppHeader() {
                                     </Link>
                                 </NavigationMenuItem>
                             ))}
-                            {auth?.user?.role === 'admin' && adminNavItems.map((item) => (
-                                <NavigationMenuItem key={item.title}>
-                                    <Link
-                                        prefetch
-                                        href={item.href}
-                                        className={cn(
-                                            navigationMenuTriggerStyle(),
-                                            'bg-transparent text-white/80 hover:bg-white/20 hover:text-white focus:bg-white/20 focus:text-white data-[active]:bg-white/20 data-[active]:text-white data-[state=open]:bg-white/20 data-[state=open]:text-white',
-                                            page.url.startsWith(item.href) ? activeItemStyles : '',
-                                        )}
-                                    >
-                                        {item.icon && <Icon iconNode={item.icon} className="mr-2 h-4 w-4" />}
-                                        {item.title}
-                                    </Link>
-                                </NavigationMenuItem>
-                            ))}
+                            {auth?.user?.role === 'admin' &&
+                                adminNavItems.map((item) => (
+                                    <NavigationMenuItem key={item.title}>
+                                        <Link
+                                            prefetch
+                                            href={item.href}
+                                            className={cn(
+                                                navigationMenuTriggerStyle(),
+                                                'bg-transparent text-white/80 hover:bg-white/20 hover:text-white focus:bg-white/20 focus:text-white data-[active]:bg-white/20 data-[active]:text-white data-[state=open]:bg-white/20 data-[state=open]:text-white',
+                                                page.url.startsWith(item.href) ? activeItemStyles : '',
+                                            )}
+                                        >
+                                            {item.icon && <Icon iconNode={item.icon} className="mr-2 h-4 w-4" />}
+                                            {item.title}
+                                        </Link>
+                                    </NavigationMenuItem>
+                                ))}
                         </NavigationMenuList>
                     </NavigationMenu>
 
@@ -152,7 +154,7 @@ export function AppHeader() {
                         {/* User Menu */}
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="relative h-8 w-8 rounded-full hover:bg-white/20">
+                                <Button variant="ghost" aria-label="Benutzermenü" className="relative h-8 w-8 rounded-full hover:bg-white/20">
                                     <Avatar className="h-8 w-8">
                                         <AvatarImage src={auth?.user?.avatar} alt={auth?.user?.name} />
                                         <AvatarFallback className="border border-white/30 bg-white/20 text-xs text-white">
@@ -168,8 +170,6 @@ export function AppHeader() {
                     </div>
                 </div>
             </div>
-
-
         </>
     );
 }

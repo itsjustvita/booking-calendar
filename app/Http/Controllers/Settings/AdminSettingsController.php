@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,20 +14,10 @@ class AdminSettingsController extends Controller
     /**
      * Show the admin settings page.
      */
-    public function edit(Request $request): Response
+    public function edit(): Response
     {
-        $weatherLocation = Cache::get('weather_location', [
-            'city' => 'Doren',
-            'country' => 'Österreich',
-            'coordinates' => [
-                'lat' => 47.4500,
-                'lon' => 9.8833
-            ]
-        ]);
-
         return Inertia::render('settings/admin', [
-            'weatherLocation' => $weatherLocation,
-            'status' => $request->session()->get('status'),
+            'weatherLocation' => Cache::get('weather_location', config('cabin.weather_location')),
         ]);
     }
 
@@ -60,13 +49,12 @@ class AdminSettingsController extends Controller
             'country' => $validated['country'],
             'coordinates' => [
                 'lat' => $validated['lat'],
-                'lon' => $validated['lon']
-            ]
+                'lon' => $validated['lon'],
+            ],
         ];
 
-        // Cache the weather location for 1 year
-        Cache::put('weather_location', $weatherLocation, 60 * 24 * 365);
+        Cache::forever('weather_location', $weatherLocation);
 
-        return to_route('admin.settings.edit')->with('status', 'Wetterstandort erfolgreich aktualisiert.');
+        return to_route('admin.settings.edit')->with('success', 'Wetterstandort erfolgreich aktualisiert.');
     }
-} 
+}

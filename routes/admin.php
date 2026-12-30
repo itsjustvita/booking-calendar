@@ -11,9 +11,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('users/{user}/password', [UserController::class, 'updatePassword'])->name('users.update-password');
     Route::patch('users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('users.toggle-active');
 
-    // Category Management
-    Route::resource('categories', UserCategoryController::class);
+    // Category Management (die Liste steht auf der Seite "Admin Settings")
+    Route::resource('categories', UserCategoryController::class)->only(['store', 'edit', 'update', 'destroy']);
 
     // Admin Settings
     Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
-}); 
+});

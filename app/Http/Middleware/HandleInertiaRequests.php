@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 
@@ -39,6 +40,8 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
+        $this->flashToast($request);
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -50,7 +53,24 @@ class HandleInertiaRequests extends Middleware
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
+            'today' => today()->toDateString(),
+            'stayTimes' => [
+                'arrivalFrom' => config('cabin.arrival_from'),
+                'departureUntil' => config('cabin.departure_until'),
+            ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * Pass the messages of `->with('success', …)` and `->with('error', …)` on to the interface.
+     */
+    private function flashToast(Request $request): void
+    {
+        foreach (['success', 'error'] as $type) {
+            if ($request->session()->has($type)) {
+                Inertia::flash('toast', ['type' => $type, 'message' => $request->session()->get($type)]);
+            }
+        }
     }
 }

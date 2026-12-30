@@ -52,8 +52,8 @@ class BookingPolicy
             return false;
         }
 
-        // User kann vergangene Buchungen nicht bearbeiten
-        if ($booking->start_datum->isPast()) {
+        // User kann nur bis zum Ende des Anreisetags bearbeiten
+        if ($booking->start_datum->lt(today())) {
             return false;
         }
 
@@ -80,8 +80,8 @@ class BookingPolicy
             return false;
         }
 
-        // User kann vergangene Buchungen nicht löschen
-        if ($booking->start_datum->isPast()) {
+        // User kann nur bis zum Ende des Anreisetags löschen
+        if ($booking->start_datum->lt(today())) {
             return false;
         }
 
@@ -123,6 +123,6 @@ class BookingPolicy
         }
 
         // User kann eigene Buchungen stornieren (aber nicht bereits gebuchte)
-        return $user->id === $booking->user_id && !$booking->isGebucht();
+        return $user->id === $booking->user_id && ! $booking->isGebucht();
     }
 }

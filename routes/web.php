@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TodoCommentController;
 use App\Http\Controllers\TodoController;
 use App\Http\Controllers\YearCalendarController;
+use App\Http\Middleware\LockBookings;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -18,7 +19,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/booking-overview', [BookingOverviewController::class, 'index'])->name('booking-overview');
 
     // Booking routes mit Policy-Autorisierung in Controller-Methoden
-    Route::resource('bookings', BookingController::class);
+    Route::resource('bookings', BookingController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->middlewareFor(['store', 'update'], LockBookings::class);
+    Route::patch('/bookings/{booking}/confirm', [BookingController::class, 'confirm'])->name('bookings.confirm');
+    Route::patch('/bookings/{booking}/reopen', [BookingController::class, 'reopen'])->name('bookings.reopen');
 
     // Todo routes
     Route::resource('todos', TodoController::class);

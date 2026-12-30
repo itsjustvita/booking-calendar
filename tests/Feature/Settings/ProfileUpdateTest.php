@@ -1,8 +1,9 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -84,4 +85,15 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect('/settings/profile');
 
     expect($user->fresh())->not->toBeNull();
+});
+
+it('verhindert, dass der letzte Administrator sein Konto löscht', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->admin()->inactive()->create();
+
+    $response = $this->actingAs($admin)->delete('/settings/profile', ['password' => 'password']);
+
+    $response->assertSessionHasErrors(['password' => 'Der letzte aktive Administrator kann nicht gelöscht werden.']);
+    $this->assertAuthenticated();
+    $this->assertModelExists($admin);
 });

@@ -1,8 +1,9 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -40,4 +41,36 @@ test('users can logout', function () {
 
     $this->assertGuest();
     $response->assertRedirect('/');
+});
+
+it('lässt nicht freigeschaltete Konten nicht hinein', function () {
+    $user = User::factory()->inactive()->create();
+
+    $response = $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+
+    $response->assertSessionHasErrors([
+        'email' => 'Dieses Konto ist nicht freigeschaltet. Bitte wenden Sie sich an den Administrator.',
+    ]);
+    $this->assertGuest();
+});
+
+it('verrät bei falschem Passwort nicht, dass ein Konto gesperrt ist', function () {
+    $user = User::factory()->inactive()->create();
+
+    $response = $this->post('/login', ['email' => $user->email, 'password' => 'falsch']);
+
+    $response->assertSessionHasErrors(['email' => 'E-Mail-Adresse oder Passwort stimmen nicht.']);
+    $this->assertGuest();
+});
+
+it('beendet die laufende Sitzung, sobald ein Konto deaktiviert wird', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get('/todos')->assertOk();
+
+    User::whereKey($user->id)->update(['is_active' => false]);
+    $response = $this->actingAs($user->fresh())->post('/todos', ['titel' => 'Noch schnell etwas', 'prioritaet' => 1]);
+
+    $response->assertRedirect('/login')->assertSessionHasErrors('email');
+    $this->assertGuest();
+    $this->assertDatabaseEmpty('todos');
 });

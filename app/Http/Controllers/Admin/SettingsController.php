@@ -19,7 +19,8 @@ class SettingsController extends Controller
      */
     public function index(): Response
     {
-        $categories = UserCategory::with(['creator', 'users'])
+        $categories = UserCategory::with('creator')
+            ->withCount('users')
             ->orderBy('name')
             ->get();
 

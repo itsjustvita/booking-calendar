@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Todo extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'titel',
         'beschreibung',
@@ -23,8 +24,12 @@ class Todo extends Model
 
     protected $casts = [
         'completed_at' => 'datetime',
-        'faelligkeitsdatum' => 'date',
+        'faelligkeitsdatum' => 'date:Y-m-d',
         'prioritaet' => 'integer',
+    ];
+
+    protected $appends = [
+        'is_overdue',
     ];
 
     // Beziehungen
@@ -124,7 +129,7 @@ class Todo extends Model
             return false;
         }
 
-        return $this->faelligkeitsdatum->isPast();
+        return $this->faelligkeitsdatum->lt(today());
     }
 
     // Methods
