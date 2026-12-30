@@ -29,7 +29,7 @@ interface Props {
 }
 
 export default function AdminUsersEdit({ user, categories }: Props) {
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, put, transform, processing, errors } = useForm({
         name: user.name,
         email: user.email,
         role: user.role,
@@ -51,11 +51,11 @@ export default function AdminUsersEdit({ user, categories }: Props) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const submitData = {
+        transform((data) => ({
             ...data,
             category_id: data.category_id === 'none' ? null : data.category_id,
-        };
-        put(`/admin/users/${user.id}`, { data: submitData });
+        }));
+        put(`/admin/users/${user.id}`);
     };
 
     const handlePasswordSubmit = (e: React.FormEvent) => {

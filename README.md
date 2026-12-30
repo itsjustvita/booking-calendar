@@ -35,7 +35,7 @@ A modern, intuitive cabin booking management system built with Laravel and React
 
 ### Backend
 
-- **Laravel 11**: Modern PHP framework
+- **Laravel 13**: Modern PHP framework
 - **MySQL/SQLite**: Database management
 - **Inertia.js**: SPA experience without API complexity
 - **Laravel Policies**: Role-based authorization
@@ -53,8 +53,8 @@ A modern, intuitive cabin booking management system built with Laravel and React
 
 ### Prerequisites
 
-- PHP 8.2+
-- Node.js 18+
+- PHP 8.4+
+- Node.js 22.13+
 - Composer
 - MySQL/SQLite
 
@@ -111,13 +111,13 @@ After seeding, you can login with:
 
 ### Admin User
 
-- **Email**: admin@huettenapp.com
+- **Email**: admin@huettenapp.de
 - **Password**: password
 - **Role**: Admin (can manage all bookings)
 
 ### Guest Users
 
-- **Email**: guest1@huettenapp.com, guest2@huettenapp.com, etc.
+- **Email**: mueller@example.com, schmidt@example.com, etc.
 - **Password**: password
 - **Role**: Guest (can manage own bookings only)
 
