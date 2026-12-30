@@ -15,7 +15,7 @@ class TodoController extends Controller
      */
     public function index(): Response
     {
-        $todos = Todo::with(['creator', 'completedBy', 'comments.user'])
+        $todos = Todo::with(['creator:id,name', 'completedBy:id,name', 'comments'])
             ->orderBy('status', 'desc') // 'offen' kommt nach 'erledigt' - also umgekehrt sortieren
             ->orderBy('prioritaet', 'desc')
             ->orderBy('created_at', 'desc')
@@ -61,7 +61,7 @@ class TodoController extends Controller
      */
     public function show(Todo $todo): Response
     {
-        $todo->load(['creator', 'completedBy', 'comments.user']);
+        $todo->load(['creator:id,name', 'completedBy:id,name', 'comments']);
 
         return Inertia::render('todos/show', [
             'todo' => $todo,
@@ -94,10 +94,7 @@ class TodoController extends Controller
      */
     public function destroy(Todo $todo)
     {
-        // Nur Admins können To-Dos löschen
-        if (!auth()->user()->isAdmin()) {
-            abort(403, 'Nur Administratoren können To-Dos löschen.');
-        }
+        $this->authorize('delete', $todo);
 
         $todo->delete();
 

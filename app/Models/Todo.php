@@ -47,14 +47,14 @@ class Todo extends Model
     {
         return $this->hasMany(TodoComment::class)
             ->topLevel()
-            ->with(['replies.user', 'user'])
+            ->with(['replies.user:id,name', 'user:id,name'])
             ->orderBy('created_at', 'desc');
     }
 
     public function allComments(): HasMany
     {
         return $this->hasMany(TodoComment::class)
-            ->with(['replies.user', 'user'])
+            ->with(['replies.user:id,name', 'user:id,name'])
             ->orderBy('created_at', 'desc');
     }
 

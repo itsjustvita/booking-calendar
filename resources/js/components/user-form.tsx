@@ -1,4 +1,5 @@
 import { SelectField, TextField } from '@/components/form-fields';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -120,6 +121,7 @@ export function UserForm({ user, categories }: UserFormProps) {
                     <p id="is_active-hinweis" className="text-sm text-white/80">
                         Nur mit einem aktiven Konto ist die Anmeldung möglich.
                     </p>
+                    <InputError message={errors.is_active} />
                 </div>
             </div>
 

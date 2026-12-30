@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\Booking;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,18 @@ class ProfileController extends Controller
         if ($user->isLastActiveAdmin()) {
             throw ValidationException::withMessages([
                 'password' => 'Der letzte aktive Administrator kann nicht gelöscht werden.',
+            ]);
+        }
+
+        // Bestätigte und laufende Aufenthalte sagen nur Administratoren ab, auch nicht auf dem Umweg über das Konto.
+        $holdsProtectedStay = $user->bookings()
+            ->whereDate('end_datum', '>=', today())
+            ->get()
+            ->contains(fn (Booking $booking): bool => $user->cannot('delete', $booking));
+
+        if ($holdsProtectedStay) {
+            throw ValidationException::withMessages([
+                'password' => 'Sie haben noch einen bestätigten oder laufenden Aufenthalt. Bitte wenden Sie sich an einen Administrator.',
             ]);
         }
 

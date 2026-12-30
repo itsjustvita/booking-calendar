@@ -139,6 +139,12 @@ class UserController extends Controller
             ]);
         }
 
+        if ($user->is($request->user()) && ! $request->boolean('is_active')) {
+            throw ValidationException::withMessages([
+                'is_active' => 'Ihr eigenes Konto können Sie nicht deaktivieren.',
+            ]);
+        }
+
         $user->update([
             'name' => $request->name,
             'email' => $request->email,

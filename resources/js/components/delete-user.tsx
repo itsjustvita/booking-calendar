@@ -11,10 +11,13 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { useForm } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { useForm, usePage } from '@inertiajs/react';
 import { useRef, type FormEvent } from 'react';
 
 export default function DeleteUser() {
+    const { user } = usePage<SharedData>().props.auth;
+    const losses = user.role === 'admin' ? 'Buchungen, To-Dos, Kommentare und selbst angelegten Kategorien' : 'Buchungen, To-Dos und Kommentare';
     const passwordInput = useRef<HTMLInputElement>(null);
     const { data, setData, delete: destroy, processing, reset, errors, clearErrors } = useForm({ password: '' });
 
@@ -37,7 +40,7 @@ export default function DeleteUser() {
         <div className="space-y-6">
             <HeadingSmall title="Konto löschen" description="Ihr Konto mit allem, was dazugehört, endgültig löschen" />
             <div className="flex flex-col items-start gap-4 rounded-xl border border-red-300/50 bg-red-500/20 p-6 text-sm text-white backdrop-blur-xl">
-                <p>Ihre Buchungen, To-Dos und Kommentare werden mitgelöscht. Das lässt sich nicht rückgängig machen.</p>
+                <p>Ihre {losses} werden mitgelöscht. Das lässt sich nicht rückgängig machen.</p>
 
                 <Dialog onOpenChange={(open) => !open && clear()}>
                     <DialogTrigger asChild>
@@ -46,9 +49,7 @@ export default function DeleteUser() {
                     <DialogContent>
                         <DialogHeader>
                             <DialogTitle>Konto endgültig löschen?</DialogTitle>
-                            <DialogDescription>
-                                Ihre Buchungen, To-Dos und Kommentare werden mitgelöscht. Geben Sie zur Bestätigung Ihr Passwort ein.
-                            </DialogDescription>
+                            <DialogDescription>Ihre {losses} werden mitgelöscht. Geben Sie zur Bestätigung Ihr Passwort ein.</DialogDescription>
                         </DialogHeader>
                         <form className="flex flex-col gap-5" onSubmit={deleteUser}>
                             <TextField

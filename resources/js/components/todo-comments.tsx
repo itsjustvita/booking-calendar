@@ -83,7 +83,7 @@ function Comment({ comment, onReply, onEdit }: CommentProps) {
     const isOwn = comment.user.id === user.id;
 
     const destroy = () => {
-        if (confirm('Diesen Kommentar löschen?')) {
+        if (confirm(comment.replies?.length ? 'Diesen Kommentar mit allen Antworten löschen?' : 'Diesen Kommentar löschen?')) {
             router.delete(route('todos.comments.destroy', comment.id), { preserveScroll: true });
         }
     };

@@ -49,10 +49,7 @@ class TodoCommentController extends Controller
      */
     public function update(UpdateTodoCommentRequest $request, TodoComment $comment)
     {
-        // Nur der Ersteller kann Kommentare bearbeiten
-        if ($comment->user_id !== auth()->id()) {
-            abort(403, 'Sie können nur Ihre eigenen Kommentare bearbeiten.');
-        }
+        $this->authorize('update', $comment);
 
         // Nur Hauptkommentare können bearbeitet werden
         if ($comment->parent_id !== null) {
@@ -74,10 +71,7 @@ class TodoCommentController extends Controller
      */
     public function destroy(TodoComment $comment)
     {
-        // Nur der Ersteller oder ein Admin kann Kommentare löschen
-        if ($comment->user_id !== auth()->id() && ! auth()->user()->isAdmin()) {
-            abort(403);
-        }
+        $this->authorize('delete', $comment);
 
         $comment->delete();
 
