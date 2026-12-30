@@ -16,7 +16,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  * Diese Adressen darf jeder ohne Anmeldung aufrufen. Alle anderen, auch neue, brauchen eine.
  */
 const PUBLIC_ROUTES = [
-    '/', 'up', 'login', 'register', 'forgot-password', 'reset-password', 'reset-password/{token}', 'first-login', 'first-login/{token}',
+    '/', 'up', 'manifest.json', 'login', 'register', 'forgot-password', 'reset-password', 'reset-password/{token}', 'first-login', 'first-login/{token}',
     'storage/{path}',
 ];
 

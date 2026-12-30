@@ -4,6 +4,7 @@ import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import { initializeTheme } from './hooks/use-appearance';
+import { refreshOnReturn } from './lib/refresh-on-return';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Hüttenapp';
 
@@ -22,3 +23,4 @@ createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+refreshOnReturn();

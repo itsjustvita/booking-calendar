@@ -27,6 +27,7 @@ A modern, intuitive cabin booking management system built with Laravel and React
 ### 🎨 Modern UI/UX
 
 - **Responsive Design**: Works perfectly on desktop and mobile
+- **Home Screen App**: Can be installed on phones (needs HTTPS and `APP_ENV=production`)
 - **shadcn/ui Components**: Beautiful, accessible UI components
 - **German Localization**: Full German language support
 - **Intuitive Navigation**: Clean topbar navigation with cabin logo

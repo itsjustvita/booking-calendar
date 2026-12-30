@@ -1,3 +1,4 @@
+import { Toaster } from '@/components/toaster';
 import { type PropsWithChildren } from 'react';
 
 interface AuthLayoutProps {
@@ -42,6 +43,7 @@ export default function AuthSimpleLayout({ children, title, description, status 
                     </div>
                 </div>
             </div>
+            <Toaster />
         </div>
     );
 }

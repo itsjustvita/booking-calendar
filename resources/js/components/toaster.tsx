@@ -1,5 +1,5 @@
 import { type Toast } from '@/types';
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -18,6 +18,16 @@ export function Toaster() {
             setToast({ ...flash.toast });
         }
     }, [flash]);
+
+    // Without this nothing at all would happen when a request gets lost, for example in a dead spot.
+    useEffect(
+        () =>
+            router.on('networkError', (event) => {
+                event.preventDefault();
+                setToast({ type: 'error', message: 'Das hat nicht geklappt. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.' });
+            }),
+        [],
+    );
 
     useEffect(() => {
         if (toast?.type !== 'success') {

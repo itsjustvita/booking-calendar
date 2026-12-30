@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingOverviewController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\TodoCommentController;
 use App\Http\Controllers\TodoController;
 use App\Http\Controllers\YearCalendarController;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
+
+Route::get('/manifest.json', ManifestController::class)->withoutMiddleware('web')->name('manifest');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
