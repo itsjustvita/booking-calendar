@@ -1,0 +1,32 @@
+# Alles, was nur den Server angeht, steht dort in der .env: APP_NAME, APP_KEY, APP_URL und die Zugangsdaten für E-Mails.
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_APP_NAME: ${APP_NAME}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/storage/app/database.sqlite
+      SESSION_SECURE_COOKIE: 'true'
+      INERTIA_SSR_ENABLED: 'false'
+      MAIL_FROM_NAME: ${APP_NAME}
+    ports:
+      # Von außen nicht erreichbar, davor steht der nginx des Servers.
+      - '127.0.0.1:8085:80'
+    volumes:
+      - data:/var/www/html/storage/app
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', '-o', '/dev/null', 'http://localhost/up']
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+
+volumes:
+  data:

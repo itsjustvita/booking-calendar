@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
+use Carbon\CarbonInterface;
+use Database\Factories\BookingFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +16,9 @@ enum BookingStatus: string
 
 class Booking extends Model
 {
+    /** @use HasFactory<BookingFactory> */
+    use HasFactory;
+
     protected $fillable = [
         'user_id',
         'titel',
@@ -73,11 +78,52 @@ class Booking extends Model
     }
 
     /**
-     * Get the duration of the booking in days
+     * Get the number of nights between arrival and departure
      */
-    public function getDurationAttribute(): int
+    public function getNightsAttribute(): int
     {
-        return $this->start_datum->diffInDays($this->end_datum) + 1;
+        return $this->nightsBetween($this->start_datum, $this->end_datum);
+    }
+
+    /**
+     * Get the number of nights that fall into the given period
+     */
+    public function nightsBetween(CarbonInterface $from, CarbonInterface $until): int
+    {
+        return max(0, (int) round($this->start_datum->max($from)->diffInDays($this->end_datum->min($until))));
+    }
+
+    /**
+     * Check if the stay occupies the morning of the given day (every day after the arrival up to the departure day)
+     */
+    public function occupiesMorningOf(CarbonInterface $day): bool
+    {
+        return $this->start_datum->lt($day) && $this->end_datum->gte($day);
+    }
+
+    /**
+     * Check if the stay occupies the afternoon of the given day (from the arrival day up to the day before departure)
+     */
+    public function occupiesAfternoonOf(CarbonInterface $day): bool
+    {
+        return $this->start_datum->lte($day) && $this->end_datum->gt($day);
+    }
+
+    /**
+     * Get the period as a German phrase, e.g. "5. bis 8. Februar 2027"
+     */
+    public function getPeriodAttribute(): string
+    {
+        $start = $this->start_datum->locale('de');
+        $end = $this->end_datum->locale('de');
+
+        $startFormat = match (true) {
+            $start->isSameMonth($end) => 'D.',
+            $start->isSameYear($end) => 'D. MMMM',
+            default => 'D. MMMM YYYY',
+        };
+
+        return $start->isoFormat($startFormat).' bis '.$end->isoFormat('D. MMMM YYYY');
     }
 
     /**
@@ -136,26 +182,22 @@ class Booking extends Model
     }
 
     /**
-     * Check if this booking overlaps with given dates
+     * Scope to get bookings that share at least one night with the given stay.
+     * Arrival and departure on the same day do not collide (turnover day).
      */
-    public function overlapsWithDates(Carbon $startDate, Carbon $endDate): bool
+    public function scopeOverlapping($query, CarbonInterface|string $arrival, CarbonInterface|string $departure)
     {
-        return $this->start_datum <= $endDate && $this->end_datum >= $startDate;
+        return $query->whereDate('start_datum', '<', $departure)
+            ->whereDate('end_datum', '>', $arrival);
     }
 
     /**
-     * Scope to get bookings for a specific date range
+     * Scope to get bookings that touch the given days, including arrival and departure days
      */
-    public function scopeDateRange($query, Carbon $startDate, Carbon $endDate)
+    public function scopeTouching($query, CarbonInterface|string $firstDay, CarbonInterface|string $lastDay)
     {
-        return $query->where(function ($q) use ($startDate, $endDate) {
-            $q->whereBetween('start_datum', [$startDate, $endDate])
-                ->orWhereBetween('end_datum', [$startDate, $endDate])
-                ->orWhere(function ($q2) use ($startDate, $endDate) {
-                    $q2->where('start_datum', '<=', $startDate)
-                        ->where('end_datum', '>=', $endDate);
-                });
-        });
+        return $query->whereDate('start_datum', '<=', $lastDay)
+            ->whereDate('end_datum', '>=', $firstDay);
     }
 
     /**
@@ -175,27 +217,10 @@ class Booking extends Model
     }
 
     /**
-     * Scope to get upcoming bookings
+     * Scope to get bookings that arrive today or later
      */
     public function scopeUpcoming($query)
     {
-        return $query->where('start_datum', '>=', now());
-    }
-
-    /**
-     * Scope to get past bookings
-     */
-    public function scopePast($query)
-    {
-        return $query->where('end_datum', '<', now());
-    }
-
-    /**
-     * Scope to get current bookings
-     */
-    public function scopeCurrent($query)
-    {
-        return $query->where('start_datum', '<=', now())
-            ->where('end_datum', '>=', now());
+        return $query->whereDate('start_datum', '>=', today());
     }
 }

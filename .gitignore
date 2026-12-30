@@ -23,3 +23,7 @@ yarn-error.log
 /.vscode
 /.zed
 /.cursor
+/.claude
+/.mcp.json
+/CLAUDE.md
+/boost.json

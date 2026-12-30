@@ -17,28 +17,6 @@ class UserCategoryController extends Controller
     }
 
     /**
-     * Display a listing of the resource.
-     */
-    public function index(): Response
-    {
-        $categories = UserCategory::with(['creator', 'users'])
-            ->orderBy('name')
-            ->get();
-
-        return Inertia::render('admin/categories/index', [
-            'categories' => $categories,
-        ]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(): Response
-    {
-        return Inertia::render('admin/categories/create');
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
     public function store(StoreUserCategoryRequest $request)
@@ -48,20 +26,8 @@ class UserCategoryController extends Controller
             'created_by' => auth()->id(),
         ]);
 
-        return redirect()->route('admin.categories.index')
+        return redirect()->route('admin.settings.index')
             ->with('success', 'Kategorie erfolgreich erstellt.');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(UserCategory $category): Response
-    {
-        $category->load(['creator', 'users']);
-
-        return Inertia::render('admin/categories/show', [
-            'category' => $category,
-        ]);
     }
 
     /**
@@ -81,7 +47,7 @@ class UserCategoryController extends Controller
     {
         $category->update($request->validated());
 
-        return redirect()->route('admin.categories.index')
+        return redirect()->route('admin.settings.index')
             ->with('success', 'Kategorie erfolgreich aktualisiert.');
     }
 
@@ -92,13 +58,13 @@ class UserCategoryController extends Controller
     {
         // Prüfe, ob Kategorie noch Benutzer hat
         if ($category->users()->count() > 0) {
-            return redirect()->route('admin.categories.index')
+            return redirect()->route('admin.settings.index')
                 ->with('error', 'Kategorie kann nicht gelöscht werden, da sie noch Benutzern zugewiesen ist.');
         }
 
         $category->delete();
 
-        return redirect()->route('admin.categories.index')
+        return redirect()->route('admin.settings.index')
             ->with('success', 'Kategorie erfolgreich gelöscht.');
     }
 }

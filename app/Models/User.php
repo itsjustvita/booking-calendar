@@ -3,11 +3,13 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Password;
 
 enum UserRole: string
 {
@@ -17,8 +19,18 @@ enum UserRole: string
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * The default values, matching the database.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'user',
+        'is_active' => true,
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -91,6 +103,14 @@ class User extends Authenticatable
         return $this->hasMany(TodoComment::class);
     }
 
+    /**
+     * Get the categories the user has created
+     */
+    public function createdCategories(): HasMany
+    {
+        return $this->hasMany(UserCategory::class, 'created_by');
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(UserCategory::class, 'category_id');
@@ -110,6 +130,35 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->is_active;
+    }
+
+    /**
+     * Check if the user has a password. Users from the old app choose one at their first login.
+     */
+    public function getHasPasswordAttribute(): bool
+    {
+        return $this->password !== null;
+    }
+
+    /**
+     * Create the personal link with which the user chooses the first password. It replaces the previous one.
+     */
+    public function createFirstLoginLink(): string
+    {
+        return route('first-login', [
+            'token' => Password::broker('first_login')->createToken($this),
+            'email' => $this->email,
+        ]);
+    }
+
+    /**
+     * Check if no other active admin would remain without this user
+     */
+    public function isLastActiveAdmin(): bool
+    {
+        return $this->isAdmin()
+            && $this->isActive()
+            && static::query()->active()->where('role', UserRole::ADMIN)->whereKeyNot($this->id)->doesntExist();
     }
 
     /**

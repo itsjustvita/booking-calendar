@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#1f2f2b">
+        <title>Keine Verbindung</title>
+        <style>
+            body {
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 1rem;
+                min-height: 100vh;
+                min-height: 100svh;
+                margin: 0;
+                padding: 1.5rem;
+                background: #1f2f2b;
+                color: #fff;
+                font: 1rem/1.5 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+                text-align: center;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                font-weight: 600;
+            }
+
+            p {
+                max-width: 22rem;
+                margin: 0 0 0.5rem;
+                color: rgb(255 255 255 / 0.8);
+                text-wrap: balance;
+            }
+
+            button {
+                padding: 0.625rem 1.25rem;
+                border: 0;
+                border-radius: 0.5rem;
+                background: #fff;
+                color: #0f172a;
+                font: inherit;
+                font-weight: 500;
+                cursor: pointer;
+            }
+
+            button:focus-visible {
+                outline: 2px solid #fff;
+                outline-offset: 3px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Keine Verbindung</h1>
+        <p>Entweder fehlt gerade der Empfang, oder die App wird aktualisiert. Sobald sie wieder erreichbar ist, geht es von selbst weiter.</p>
+        <button type="button" onclick="location.reload()">Erneut versuchen</button>
+        <script>
+            // Handys melden die Verbindung oft, bevor sie wirklich steht. Deshalb wird zusätzlich regelmäßig nachgesehen.
+            const continueWhenOnline = () => fetch('/offline.html', { method: 'HEAD', cache: 'no-store' }).then(() => location.reload(), () => {});
+
+            addEventListener('online', continueWhenOnline);
+            setInterval(continueWhenOnline, 5000);
+        </script>
+    </body>
+</html>

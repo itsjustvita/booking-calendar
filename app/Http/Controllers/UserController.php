@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\BookingResource;
 use App\Models\User;
 use App\Models\UserCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,16 +22,16 @@ class UserController extends Controller
      */
     public function index(): Response
     {
+        // Noch nicht freigeschaltete Konten stehen oben.
         $users = User::with(['category'])
-            ->withCount('bookings')
+            ->withCount(['bookings', 'createdTodos', 'todoComments', 'createdCategories'])
+            ->orderBy('is_active')
             ->orderBy('name')
-            ->paginate(15);
-
-        $categories = UserCategory::orderBy('name')->get();
+            ->get()
+            ->append('has_password');
 
         return Inertia::render('admin/users/index', [
             'users' => $users,
-            'categories' => $categories,
         ]);
     }
 
@@ -86,12 +88,14 @@ class UserController extends Controller
      */
     public function show(User $user): Response
     {
-        $user->load(['bookings' => function ($query) {
-            $query->orderBy('start_datum', 'desc');
-        }]);
+        $bookings = $user->bookings()
+            ->with('user.category')
+            ->orderByDesc('start_datum')
+            ->get();
 
         return Inertia::render('admin/users/show', [
-            'user' => $user,
+            'user' => $user->load('category'),
+            'bookings' => BookingResource::collection($bookings)->resolve(),
         ]);
     }
 
@@ -129,6 +133,18 @@ class UserController extends Controller
             'category_id.exists' => 'Die ausgewählte Kategorie existiert nicht.',
         ]);
 
+        if ($user->isLastActiveAdmin() && ($request->role !== 'admin' || ! $request->boolean('is_active'))) {
+            throw ValidationException::withMessages([
+                'role' => 'Mindestens ein Administrator muss aktiv bleiben.',
+            ]);
+        }
+
+        if ($user->is($request->user()) && ! $request->boolean('is_active')) {
+            throw ValidationException::withMessages([
+                'is_active' => 'Ihr eigenes Konto können Sie nicht deaktivieren.',
+            ]);
+        }
+
         $user->update([
             'name' => $request->name,
             'email' => $request->email,
@@ -145,14 +161,9 @@ class UserController extends Controller
      */
     public function destroy(User $user): RedirectResponse
     {
-        // Verhindere das Löschen des eigenen Accounts
+        // Verhindere das Löschen des eigenen Accounts. Damit bleibt immer mindestens ein Administrator übrig.
         if ($user->id === auth()->id()) {
             return redirect()->route('admin.users.index')->with('error', 'Sie können Ihren eigenen Account nicht löschen.');
-        }
-
-        // Verhindere das Löschen des letzten Admins
-        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
-            return redirect()->route('admin.users.index')->with('error', 'Der letzte Administrator kann nicht gelöscht werden.');
         }
 
         $user->delete();

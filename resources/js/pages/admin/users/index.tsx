@@ -1,201 +1,262 @@
+import { AccessLinkDialog, type AccessLinkView } from '@/components/access-link-dialog';
+import { CategoryBadge } from '@/components/category-badge';
+import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useDialogView, type DialogState } from '@/hooks/use-dialog-view';
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { Edit, Eye, Plus, Search, Trash2, UserCheck, Users, UserX } from 'lucide-react';
+import { formatCount, formatGermanDate } from '@/lib/utils';
+import { type SharedData, type User } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Eye, KeyRound, Mail, Pencil, Plus, Search, Trash2, UserCheck, UserX } from 'lucide-react';
 import { useState } from 'react';
 
-interface UserCategory {
-    id: number;
-    name: string;
-    color: string;
-}
-
-interface User {
-    id: number;
-    name: string;
-    email: string;
-    role: 'admin' | 'user';
-    is_active: boolean;
-    created_at: string;
+interface ListedUser extends User {
+    has_password: boolean;
     bookings_count: number;
-    category?: UserCategory;
+    created_todos_count: number;
+    todo_comments_count: number;
+    created_categories_count: number;
 }
 
-interface Props {
-    users: {
-        data: User[];
-        current_page: number;
-        last_page: number;
-        per_page: number;
-        total: number;
-    };
-    categories: UserCategory[];
-}
+export default function UserIndex({ users }: { users: ListedUser[] }) {
+    const [search, setSearch] = useState('');
+    const deletion = useDialogView<ListedUser>();
+    const access = useDialogView<AccessLinkView>();
 
-export default function AdminUsersIndex({ users, categories }: Props) {
-    const [searchTerm, setSearchTerm] = useState('');
-    const { delete: deleteUser, patch } = useForm();
+    const term = search.trim().toLowerCase();
+    const matches = users.filter(({ name, email }) => `${name} ${email}`.toLowerCase().includes(term));
+    const inactive = users.filter((user) => !user.is_active).length;
+    const withoutPassword = users.filter((user) => user.is_active && !user.has_password);
 
-    const filteredUsers = users.data.filter(
-        (user) => user.name.toLowerCase().includes(searchTerm.toLowerCase()) || user.email.toLowerCase().includes(searchTerm.toLowerCase()),
-    );
-
-    const handleToggleActive = (userId: number) => {
-        patch(`/admin/users/${userId}/toggle-active`);
-    };
-
-    const handleDeleteUser = (userId: number) => {
-        if (confirm('Sind Sie sicher, dass Sie diesen Benutzer löschen möchten?')) {
-            deleteUser(`/admin/users/${userId}`);
+    const sendAccessLinks = () => {
+        if (
+            confirm(
+                `${formatCount(withoutPassword.length, 'Benutzer bekommt', 'Benutzer bekommen')} eine E-Mail mit dem Zugangslink. Jetzt verschicken?`,
+            )
+        ) {
+            router.post(route('admin.access-links.send'), { users: withoutPassword.map((user) => user.id) }, { preserveScroll: true });
         }
-    };
-
-    const getRoleBadge = (role: string) => {
-        return role === 'admin' ? (
-            <Badge variant="outline" className="border-purple-400/30 bg-purple-500/20 text-purple-300">
-                Administrator
-            </Badge>
-        ) : (
-            <Badge variant="outline" className="border-white/30 bg-white/20 text-white/80">
-                Benutzer
-            </Badge>
-        );
-    };
-
-    const getStatusBadge = (isActive: boolean) => {
-        return isActive ? (
-            <Badge variant="outline" className="border-green-400/30 bg-green-500/20 text-green-300">
-                <UserCheck className="mr-1 h-3 w-3" />
-                Aktiv
-            </Badge>
-        ) : (
-            <Badge variant="outline" className="border-white/30 bg-white/10 text-white/50">
-                <UserX className="mr-1 h-3 w-3" />
-                Inaktiv
-            </Badge>
-        );
     };
 
     return (
         <AppLayout>
             <Head title="Benutzerverwaltung" />
-            <div className="space-y-6">
-                {/* Header */}
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="glass-heading text-3xl font-bold tracking-tight">Benutzerverwaltung</h1>
-                        <p className="glass-text">Verwalten Sie alle Benutzer und deren Berechtigungen</p>
-                    </div>
-                    <Link href="/admin/users/create">
-                        <Button className="glass-button flex items-center gap-2 bg-white/20 hover:bg-white/30 text-white border-white/30">
-                            <Plus className="h-4 w-4" />
-                            Neuen Benutzer erstellen
-                        </Button>
+            <PageHeader title="Benutzerverwaltung">
+                <Button variant="light" asChild>
+                    <Link href={route('admin.users.create')}>
+                        <Plus />
+                        Neuer Benutzer
                     </Link>
-                </div>
+                </Button>
+            </PageHeader>
 
-                {/* Search */}
-                <Card className="glass-card">
-                    <CardHeader className="glass-card-header">
-                        <CardTitle className="glass-card-title flex items-center gap-2">
-                            <Search className="h-5 w-5 text-white/70" />
-                            Benutzer suchen
+            <Card className="glass-card">
+                <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-1">
+                        <CardTitle>
+                            <h2>{users.length} Benutzer</h2>
                         </CardTitle>
-                        <CardDescription className="glass-card-description text-white">Suchen Sie nach Namen oder E-Mail-Adresse</CardDescription>
-                    </CardHeader>
-                    <CardContent className="glass-card-content">
+                        {inactive > 0 && (
+                            <p className="text-sm text-white/80">{formatCount(inactive, 'Konto ist', 'Konten sind')} nicht freigeschaltet.</p>
+                        )}
+                    </div>
+                    <div className="relative w-full sm:w-72">
+                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/70" />
                         <Input
-                            placeholder="Name oder E-Mail eingeben..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="max-w-md border-white/30 bg-white/20 text-white placeholder:text-white/60"
+                            type="search"
+                            aria-label="Benutzer suchen"
+                            placeholder="Name oder E-Mail"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            className="pl-9"
                         />
-                    </CardContent>
-                </Card>
-
-                {/* Users List */}
-                <Card className="glass-card">
-                    <CardHeader className="glass-card-header">
-                        <CardTitle className="glass-card-title flex items-center gap-2">
-                            <Users className="h-5 w-5 text-white/70" />
-                            Benutzer ({filteredUsers.length} von {users.total})
-                        </CardTitle>
-                        <CardDescription className="glass-card-description text-white">Alle registrierten Benutzer des Systems</CardDescription>
-                    </CardHeader>
-                    <CardContent className="glass-card-content">
-                        <div className="space-y-4">
-                            {filteredUsers.map((user) => (
-                                <div key={user.id} className="flex items-center justify-between rounded-lg border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
-                                    <div className="flex items-center gap-4">
-                                        <div className="flex-1">
-                                            <div className="mb-1 flex items-center gap-2">
-                                                <h3 className="font-semibold text-white">{user.name}</h3>
-                                                {getRoleBadge(user.role)}
-                                                {getStatusBadge(user.is_active)}
-                                                {user.category && (
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="border-white/30 bg-white/10 text-white/80"
-                                                        style={{
-                                                            backgroundColor: user.category.color,
-                                                            color: user.category.color === '#ffffff' ? '#000000' : '#ffffff',
-                                                            borderColor: user.category.color,
-                                                        }}
-                                                    >
-                                                        {user.category.name}
-                                                    </Badge>
-                                                )}
-                                            </div>
-                                            <p className="text-sm text-white/70">{user.email}</p>
-                                            <div className="mt-2 flex items-center gap-4 text-xs text-white/50">
-                                                <span>Erstellt: {new Date(user.created_at).toLocaleDateString('de-DE')}</span>
-                                                <span>
-                                                    {user.bookings_count} Buchung{user.bookings_count !== 1 ? 'en' : ''}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Link href={`/admin/users/${user.id}`}>
-                                            <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/20">
-                                                <Eye className="h-4 w-4" />
-                                            </Button>
-                                        </Link>
-                                        <Link href={`/admin/users/${user.id}/edit`}>
-                                            <Button variant="outline" size="sm" className="border-white/30 text-white hover:bg-white/20">
-                                                <Edit className="h-4 w-4" />
-                                            </Button>
-                                        </Link>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => handleToggleActive(user.id)}
-                                            className={
-                                                user.is_active 
-                                                    ? 'border-orange-400/30 text-orange-300 hover:bg-orange-500/20' 
-                                                    : 'border-green-400/30 text-green-300 hover:bg-green-500/20'
-                                            }
-                                        >
-                                            {user.is_active ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                                        </Button>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => handleDeleteUser(user.id)}
-                                            className="border-red-400/30 text-red-300 hover:bg-red-500/20"
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </div>
-                                </div>
-                            ))}
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    {withoutPassword.length > 0 && (
+                        <div className="mb-2 flex flex-col gap-3 rounded-lg border border-white/20 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-white/90">
+                                {formatCount(withoutPassword.length, 'Benutzer hat', 'Benutzer haben')} noch kein Passwort. Es wird über einen
+                                persönlichen Zugangslink festgelegt.
+                            </p>
+                            <Button variant="light" onClick={sendAccessLinks} className="sm:shrink-0">
+                                <Mail />
+                                Zugangslinks verschicken
+                            </Button>
                         </div>
-                    </CardContent>
-                </Card>
-            </div>
+                    )}
+                    {matches.length === 0 && <p className="py-4 text-sm text-white/80">Kein Benutzer passt zu „{search.trim()}“.</p>}
+
+                    <ul className="divide-y divide-white/15">
+                        {matches.map((user) => (
+                            <UserRow key={user.id} user={user} onAccessLink={() => access.show({ user })} onDelete={() => deletion.show(user)} />
+                        ))}
+                    </ul>
+                </CardContent>
+            </Card>
+
+            <AccessLinkDialog dialog={access} />
+            <DeleteUserDialog dialog={deletion} />
         </AppLayout>
+    );
+}
+
+function toggleActive(user: User) {
+    router.patch(route('admin.users.toggle-active', user.id), {}, { preserveScroll: true });
+}
+
+interface UserRowProps {
+    user: ListedUser;
+    onAccessLink: () => void;
+    onDelete: () => void;
+}
+
+function UserRow({ user, onAccessLink, onDelete }: UserRowProps) {
+    const isOwnAccount = usePage<SharedData>().props.auth.user.id === user.id;
+
+    return (
+        <li className="flex flex-col gap-3 py-4 last:pb-0 md:flex-row md:items-center md:justify-between">
+            <div className="flex min-w-0 flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold break-words">{user.name}</h3>
+                    {isOwnAccount && <Badge className="border-white/30 bg-white/15 text-white">Ihr Konto</Badge>}
+                    {!user.is_active && <Badge className="border-amber-300/40 bg-amber-500/25 text-amber-100">Inaktiv</Badge>}
+                    {!user.has_password && <Badge className="border-amber-300/40 bg-amber-500/25 text-amber-100">Noch kein Passwort</Badge>}
+                    {user.role === 'admin' && <Badge className="border-white/30 bg-white/15 text-white">Administrator</Badge>}
+                    {user.category && <CategoryBadge category={user.category} />}
+                </div>
+                <p className="text-sm break-all text-white/80">{user.email}</p>
+                <p className="text-xs text-white/70">
+                    {formatCount(user.bookings_count, 'Buchung', 'Buchungen')}, angelegt am {formatGermanDate(user.created_at)}
+                </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end">
+                {!user.is_active && (
+                    <Button variant="light" onClick={() => toggleActive(user)}>
+                        <UserCheck />
+                        Freischalten
+                    </Button>
+                )}
+                {user.is_active && !user.has_password && (
+                    <Button variant="glass" onClick={onAccessLink}>
+                        <KeyRound />
+                        Zugangslink
+                    </Button>
+                )}
+                <Button variant="glass" size="icon" asChild>
+                    <Link href={route('admin.users.show', user.id)} title="Ansehen" aria-label={`${user.name} ansehen`}>
+                        <Eye />
+                    </Link>
+                </Button>
+                <Button variant="glass" size="icon" asChild>
+                    <Link href={route('admin.users.edit', user.id)} title="Bearbeiten" aria-label={`${user.name} bearbeiten`}>
+                        <Pencil />
+                    </Link>
+                </Button>
+                {user.is_active && !isOwnAccount && (
+                    <Button
+                        variant="glass"
+                        size="icon"
+                        title="Deaktivieren"
+                        aria-label={`${user.name} deaktivieren`}
+                        onClick={() => toggleActive(user)}
+                    >
+                        <UserX />
+                    </Button>
+                )}
+                {!isOwnAccount && (
+                    <Button
+                        variant="glass"
+                        size="icon"
+                        title="Löschen"
+                        aria-label={`${user.name} löschen`}
+                        onClick={onDelete}
+                        className="text-red-200"
+                    >
+                        <Trash2 />
+                    </Button>
+                )}
+            </div>
+        </li>
+    );
+}
+
+function DeleteUserDialog({ dialog: { view: user, isOpen, close } }: { dialog: DialogState<ListedUser> }) {
+    const [processing, setProcessing] = useState(false);
+
+    if (!user) {
+        return null;
+    }
+
+    const belongings = [
+        user.bookings_count && formatCount(user.bookings_count, 'Buchung', 'Buchungen'),
+        user.created_todos_count && `${formatCount(user.created_todos_count, 'To-Do', 'To-Dos')} mit allen Kommentaren`,
+        user.todo_comments_count && `${formatCount(user.todo_comments_count, 'Kommentar', 'Kommentare')} mit allen Antworten`,
+        user.created_categories_count &&
+            `${formatCount(user.created_categories_count, 'Kategorie', 'Kategorien')}, auch bei den Benutzern, die sie haben`,
+    ].filter(Boolean);
+
+    const destroy = () => {
+        router.delete(route('admin.users.destroy', user.id), {
+            preserveScroll: true,
+            onStart: () => setProcessing(true),
+            onSuccess: close,
+            onFinish: () => setProcessing(false),
+        });
+    };
+
+    const deactivate = () => {
+        close();
+        toggleActive(user);
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Benutzer löschen?</DialogTitle>
+                    <DialogDescription>
+                        {belongings.length > 0
+                            ? `Mit dem Konto von ${user.name} wird endgültig gelöscht:`
+                            : `Das Konto von ${user.name} wird endgültig gelöscht. Es gehören keine Buchungen, To-Dos oder Kategorien dazu.`}
+                    </DialogDescription>
+                </DialogHeader>
+
+                {belongings.length > 0 && (
+                    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+                        {belongings.map((belonging) => (
+                            <li key={belonging}>{belonging}</li>
+                        ))}
+                    </ul>
+                )}
+
+                {user.is_active && (
+                    <p className="text-sm text-white/80">
+                        Wenn sich {user.name} nur nicht mehr anmelden soll, deaktivieren Sie das Konto. Dann bleibt alles erhalten.
+                    </p>
+                )}
+
+                <DialogFooter className="sm:flex-wrap">
+                    <Button variant="glass" onClick={close} disabled={processing}>
+                        Abbrechen
+                    </Button>
+                    {user.is_active && (
+                        <Button variant="light" onClick={deactivate} disabled={processing}>
+                            <UserX />
+                            Konto deaktivieren
+                        </Button>
+                    )}
+                    <Button variant="destructive" onClick={destroy} disabled={processing}>
+                        <Trash2 />
+                        {processing ? 'Wird gelöscht …' : 'Endgültig löschen'}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }

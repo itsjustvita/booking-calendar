@@ -1,0 +1,38 @@
+# Jeder neue Stand von main geht online, sobald seine Tests durch sind.
+# Den Lauf eines älteren Stands zu wiederholen ("Re-run all jobs") bringt diesen zurück.
+name: deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  deploy:
+    needs: tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+
+    steps:
+      - name: Build and start the app on the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # Der Schlüssel startet dort immer docker/deploy.sh. Mitgegeben wird nur der getestete Commit.
+          ssh "$SSH_USER@$SSH_HOST" "$GITHUB_SHA"

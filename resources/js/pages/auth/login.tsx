@@ -1,20 +1,11 @@
-import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
-
-import InputError from '@/components/input-error';
+import { TextField } from '@/components/form-fields';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/auth-layout';
-
-type LoginForm = {
-    email: string;
-    password: string;
-    remember: boolean;
-};
+import { Head, useForm } from '@inertiajs/react';
+import { type FormEvent } from 'react';
 
 interface LoginProps {
     status?: string;
@@ -22,91 +13,52 @@ interface LoginProps {
 }
 
 export default function Login({ status, canResetPassword }: LoginProps) {
-    const { data, setData, post, processing, errors, reset } = useForm<Required<LoginForm>>({
-        email: '',
-        password: '',
-        remember: false,
-    });
+    const { data, setData, post, processing, errors, reset } = useForm({ email: '', password: '', remember: false });
 
-    const submit: FormEventHandler = (e) => {
-        e.preventDefault();
-        post(route('login'), {
-            onFinish: () => reset('password'),
-        });
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        post(route('login'), { onFinish: () => reset('password') });
     };
 
     return (
-        <AuthLayout title="Zum Hüttenkalender anmelden" description="Gebe deine E-Mail-Adresse und dein Passwort ein, um dich anzumelden">
+        <AuthLayout title="Zum Hüttenkalender anmelden" description="Geben Sie Ihre E-Mail-Adresse und Ihr Passwort ein." status={status}>
             <Head title="Anmelden" />
 
-            <form className="flex flex-col gap-6" onSubmit={submit}>
-                <div className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="email" className="glass-label">
-                            E-Mail-Adresse
-                        </Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            required
-                            autoFocus
-                            tabIndex={1}
-                            autoComplete="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            placeholder="email@beispiel.de"
-                            className="glass-input"
-                        />
-                        <InputError message={errors.email} />
+            <form className="flex flex-col gap-5" onSubmit={submit}>
+                <TextField
+                    id="email"
+                    label="E-Mail-Adresse"
+                    type="email"
+                    autoComplete="email"
+                    value={data.email}
+                    onChange={(event) => setData('email', event.target.value)}
+                    required
+                    autoFocus
+                    error={errors.email}
+                />
+                <TextField
+                    id="password"
+                    label="Passwort"
+                    type="password"
+                    autoComplete="current-password"
+                    value={data.password}
+                    onChange={(event) => setData('password', event.target.value)}
+                    required
+                    error={errors.password}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-sm">
+                    <div className="flex items-center gap-2">
+                        <Checkbox id="remember" checked={data.remember} onCheckedChange={(checked) => setData('remember', checked === true)} />
+                        <Label htmlFor="remember">Angemeldet bleiben</Label>
                     </div>
-
-                    <div className="grid gap-2">
-                        <div className="flex items-center">
-                            <Label htmlFor="password" className="glass-label">
-                                Passwort
-                            </Label>
-                            {canResetPassword && (
-                                <TextLink href={route('password.request')} className="glass-link ml-auto text-sm text-white" tabIndex={5}>
-                                    Passwort vergessen?
-                                </TextLink>
-                            )}
-                        </div>
-                        <Input
-                            id="password"
-                            type="password"
-                            required
-                            tabIndex={2}
-                            autoComplete="current-password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            placeholder="Passwort"
-                            className="glass-input"
-                        />
-                        <InputError message={errors.password} />
-                    </div>
-
-                    <div className="flex items-center space-x-3">
-                        <Checkbox
-                            id="remember"
-                            name="remember"
-                            checked={data.remember}
-                            onClick={() => setData('remember', !data.remember)}
-                            tabIndex={3}
-                            className="glass-checkbox"
-                        />
-                        <Label htmlFor="remember" className="glass-label">
-                            Angemeldet bleiben
-                        </Label>
-                    </div>
-
-                    <Button type="submit" className="glass-button mt-4 w-full" tabIndex={4} disabled={processing}>
-                        {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                        Anmelden
-                    </Button>
+                    {canResetPassword && <TextLink href={route('password.request')}>Passwort vergessen?</TextLink>}
                 </div>
+                <Button type="submit" variant="light" disabled={processing}>
+                    {processing ? 'Wird angemeldet …' : 'Anmelden'}
+                </Button>
             </form>
 
-            {status && <div className="mb-4 text-center text-sm font-medium text-green-400 drop-shadow-md">{status}</div>}
+            <p className="mt-6 text-sm text-white/80">Zum ersten Mal hier? Öffnen Sie den Zugangslink, den Sie vom Administrator bekommen haben.</p>
         </AuthLayout>
     );
 }

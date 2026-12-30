@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Todo extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'titel',
         'beschreibung',
@@ -23,8 +24,12 @@ class Todo extends Model
 
     protected $casts = [
         'completed_at' => 'datetime',
-        'faelligkeitsdatum' => 'date',
+        'faelligkeitsdatum' => 'date:Y-m-d',
         'prioritaet' => 'integer',
+    ];
+
+    protected $appends = [
+        'is_overdue',
     ];
 
     // Beziehungen
@@ -42,14 +47,14 @@ class Todo extends Model
     {
         return $this->hasMany(TodoComment::class)
             ->topLevel()
-            ->with(['replies.user', 'user'])
+            ->with(['replies.user:id,name', 'user:id,name'])
             ->orderBy('created_at', 'desc');
     }
 
     public function allComments(): HasMany
     {
         return $this->hasMany(TodoComment::class)
-            ->with(['replies.user', 'user'])
+            ->with(['replies.user:id,name', 'user:id,name'])
             ->orderBy('created_at', 'desc');
     }
 
@@ -124,7 +129,7 @@ class Todo extends Model
             return false;
         }
 
-        return $this->faelligkeitsdatum->isPast();
+        return $this->faelligkeitsdatum->lt(today());
     }
 
     // Methods

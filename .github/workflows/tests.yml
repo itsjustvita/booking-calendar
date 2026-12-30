@@ -4,11 +4,12 @@ on:
   push:
     branches:
       - develop
-      - main
   pull_request:
     branches:
       - develop
       - main
+  # Für main ruft deploy.yml die Tests auf.
+  workflow_call:
 
 jobs:
   ci:

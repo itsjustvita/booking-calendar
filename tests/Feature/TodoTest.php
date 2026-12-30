@@ -133,7 +133,7 @@ it('fügt eine Antwort zu einem Kommentar hinzu', function () {
     $todo = Todo::factory()->create([
         'created_by' => $this->user->id,
     ]);
-    
+
     $comment = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->admin->id,
@@ -156,12 +156,12 @@ it('verhindert Antworten auf Unterkommentare', function () {
     $todo = Todo::factory()->create([
         'created_by' => $this->user->id,
     ]);
-    
+
     $parentComment = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->admin->id,
     ]);
-    
+
     $reply = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->user->id,
@@ -179,7 +179,7 @@ it('validiert Antwort-Inhalt', function () {
     $todo = Todo::factory()->create([
         'created_by' => $this->user->id,
     ]);
-    
+
     $comment = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->admin->id,
@@ -196,7 +196,7 @@ it('bearbeitet einen eigenen Kommentar', function () {
     $todo = Todo::factory()->create([
         'created_by' => $this->user->id,
     ]);
-    
+
     $comment = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->user->id,
@@ -222,7 +222,7 @@ it('verhindert das Bearbeiten fremder Kommentare', function () {
     $todo = Todo::factory()->create([
         'created_by' => $this->user->id,
     ]);
-    
+
     $comment = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->admin->id,
@@ -239,12 +239,12 @@ it('verhindert das Bearbeiten von Unterkommentaren', function () {
     $todo = Todo::factory()->create([
         'created_by' => $this->user->id,
     ]);
-    
+
     $parentComment = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->admin->id,
     ]);
-    
+
     $reply = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->user->id,
@@ -262,7 +262,7 @@ it('validiert bearbeiteten Kommentar-Inhalt', function () {
     $todo = Todo::factory()->create([
         'created_by' => $this->user->id,
     ]);
-    
+
     $comment = TodoComment::factory()->create([
         'todo_id' => $todo->id,
         'user_id' => $this->user->id,
@@ -326,3 +326,39 @@ it('zeigt korrekte Statistiken', function () {
         )
     );
 });
+
+it('liefert das Fälligkeitsdatum so, wie ein Datumsfeld es braucht', function () {
+    $todo = Todo::factory()->offen()->create(['faelligkeitsdatum' => '2027-01-15']);
+
+    $response = $this->actingAs($this->user)->get("/todos/{$todo->id}/edit");
+
+    $response->assertInertia(fn ($page) => $page->where('todo.faelligkeitsdatum', '2027-01-15'));
+});
+
+it('lässt das Fälligkeitsdatum beim Speichern ohne Änderung stehen', function () {
+    $todo = Todo::factory()->offen()->create(['faelligkeitsdatum' => '2027-01-15']);
+    $date = $this->actingAs($this->user)->get("/todos/{$todo->id}/edit")->inertiaProps('todo.faelligkeitsdatum');
+
+    $response = $this->actingAs($this->user)->put("/todos/{$todo->id}", [
+        'titel' => 'Neuer Titel', 'prioritaet' => 2, 'faelligkeitsdatum' => $date,
+    ]);
+
+    $response->assertSessionHasNoErrors();
+    expect($todo->refresh()->titel)->toBe('Neuer Titel')
+        ->and($todo->faelligkeitsdatum->toDateString())->toBe('2027-01-15');
+});
+
+it('markiert To-Dos erst nach dem Fälligkeitstag als überfällig', function (string $status, string $date, bool $overdue) {
+    $this->travelTo('2026-12-30 17:45');
+    Todo::factory()->create(['status' => $status, 'faelligkeitsdatum' => $date]);
+
+    $response = $this->actingAs($this->user)->get('/todos');
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('todos.0.is_overdue', $overdue)
+        ->where('statistics.ueberfaellig', $overdue ? 1 : 0));
+})->with([
+    'gestern fällig' => ['offen', '2026-12-29', true],
+    'heute fällig' => ['offen', '2026-12-30', false],
+    'gestern fällig, aber erledigt' => ['erledigt', '2026-12-29', false],
+]);
