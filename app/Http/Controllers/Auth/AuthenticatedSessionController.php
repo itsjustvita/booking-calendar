@@ -18,6 +18,9 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(Request $request): Response
     {
+        // Wer hier ankommt, ist nicht mehr angemeldet. Die Seiten davor soll "Zurück" dann auch nicht mehr zeigen.
+        Inertia::clearHistory();
+
         return Inertia::render('auth/login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => $request->session()->get('status'),
