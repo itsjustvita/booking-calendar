@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Booking;
+use App\Models\LogbookComment;
+use App\Models\LogbookEntry;
 use App\Models\Todo;
 use App\Models\TodoComment;
 use App\Models\User;
@@ -55,6 +57,8 @@ it('nennt vor dem Löschen, was mit dem Benutzer verloren geht', function () {
     $todo = Todo::factory()->create(['created_by' => $user->id]);
     TodoComment::factory()->count(3)->create(['todo_id' => $todo->id, 'user_id' => $user->id]);
     UserCategory::factory()->create(['created_by' => $user->id]);
+    LogbookEntry::factory()->count(4)->for($user)->create();
+    LogbookComment::factory()->count(5)->for($user)->for(LogbookEntry::factory()->for($admin), 'entry')->create();
 
     $response = $this->actingAs($admin)->get('/admin/users');
 
@@ -62,7 +66,9 @@ it('nennt vor dem Löschen, was mit dem Benutzer verloren geht', function () {
         ->where('users.1.bookings_count', 2)
         ->where('users.1.created_todos_count', 1)
         ->where('users.1.todo_comments_count', 3)
-        ->where('users.1.created_categories_count', 1));
+        ->where('users.1.created_categories_count', 1)
+        ->where('users.1.logbook_entries_count', 4)
+        ->where('users.1.logbook_comments_count', 5));
 });
 
 it('löscht einen Benutzer samt Buchungen', function () {

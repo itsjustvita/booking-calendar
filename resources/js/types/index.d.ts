@@ -124,3 +124,29 @@ export interface TodoComment {
     user: { id: number; name: string };
     replies?: TodoComment[];
 }
+
+export interface LogbookEntry {
+    id: number;
+    text: string | null;
+    created_at: string;
+    user: { id: number; name: string };
+    photos: LogbookPhoto[];
+    likes: { id: number; name: string }[];
+    comments: LogbookComment[];
+    can_delete: boolean;
+}
+
+/** With the size of the large version in pixels. */
+export interface LogbookPhoto {
+    id: number;
+    width: number;
+    height: number;
+}
+
+export interface LogbookComment {
+    id: number;
+    kommentar: string;
+    created_at: string;
+    user: { id: number; name: string };
+    can_delete: boolean;
+}

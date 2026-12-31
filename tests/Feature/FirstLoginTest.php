@@ -41,6 +41,19 @@ it('gibt Administratoren einen Zugangslink, mit dem der Benutzer sein Passwort f
         ->where('user', ['name' => 'Berta', 'email' => 'berta@example.com']));
 });
 
+it('nennt im Zugangslink keine E-Mail-Adresse, denn daran erkennen Spamfilter Phishing', function () {
+    $user = User::factory()->withoutPassword()->create(['email' => 'berta@example.com']);
+
+    expect(urldecode($user->createFirstLoginLink()))->not->toContain('berta');
+});
+
+it('nimmt auch die ersten Links noch an, in denen die E-Mail-Adresse steht', function () {
+    $user = User::factory()->withoutPassword()->create();
+
+    $this->get(route('first-login', ['token' => firstLoginToken($user), 'email' => $user->email]))
+        ->assertInertia(fn (Assert $page) => $page->where('user.email', $user->email));
+});
+
 it('gibt keinen Zugangslink aus, wenn der Benutzer schon ein Passwort hat', function () {
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create();
@@ -74,7 +87,7 @@ it('nimmt keinen Link an, der nicht mehr gilt', function (Closure $invalidate) {
     $token = $invalidate($user, firstLoginToken($user));
     $password = $user->fresh()->password;
 
-    $this->get(route('first-login', ['token' => $token, 'email' => $user->email]))
+    $this->get(route('first-login', ['token' => $token, 'user' => $user->id]))
         ->assertInertia(fn (Assert $page) => $page->component('auth/first-login')->where('user', null));
     $this->post('/first-login', firstLoginData($user, $token))->assertSessionHasErrors('password');
 
@@ -82,6 +95,7 @@ it('nimmt keinen Link an, der nicht mehr gilt', function (Closure $invalidate) {
     expect($user->fresh()->password)->toBe($password);
 })->with([
     'falscher Schlüssel' => [fn (User $user, string $token): string => 'falsch'],
+    'Schlüssel eines anderen Benutzers' => [fn (User $user, string $token): string => firstLoginToken(User::factory()->withoutPassword()->create())],
     'abgelaufen' => [function (User $user, string $token): string {
         test()->travel(31)->days();
 

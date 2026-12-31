@@ -43,6 +43,16 @@ test('users can logout', function () {
     $response->assertRedirect('/');
 });
 
+it('macht nach der Abmeldung unlesbar, was der Browser von den Seiten davor behalten hat', function () {
+    $this->actingAs(User::factory()->create());
+    expect($this->get('/dashboard')->inertiaPage())->not->toHaveKey('clearHistory');
+
+    $loginPage = $this->followingRedirects()->post('/logout')->inertiaPage();
+
+    expect($loginPage['component'])->toBe('auth/login')
+        ->and($loginPage['clearHistory'])->toBeTrue();
+});
+
 it('lässt nicht freigeschaltete Konten nicht hinein', function () {
     $user = User::factory()->inactive()->create();
 

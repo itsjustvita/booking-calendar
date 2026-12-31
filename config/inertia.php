@@ -148,11 +148,14 @@ return [
     | being accessible after logout. Can also be enabled per-request
     | or via the `inertia.encrypt` middleware.
     |
+    | Browsers can only encrypt on pages that come via HTTPS or from localhost.
+    | On other local domains, the app would get stuck on the first page.
+    |
     */
 
     'history' => [
 
-        'encrypt' => (bool) env('INERTIA_ENCRYPT_HISTORY', false),
+        'encrypt' => (bool) env('INERTIA_ENCRYPT_HISTORY', env('APP_ENV', 'production') === 'production'),
 
     ],
 

@@ -24,9 +24,14 @@ class FirstLoginController extends Controller
      */
     public function create(Request $request, string $token): Response
     {
+        // In den ersten Links steht noch die E-Mail-Adresse. Der letzte davon läuft Ende Januar 2027 ab.
+        $user = $request->has('user')
+            ? $this->findUser('id', $request->query('user'), $token)
+            : $this->findUser('email', $request->query('email'), $token);
+
         return Inertia::render('auth/first-login', [
             'token' => $token,
-            'user' => $this->findUser($request->query('email'), $token)?->only(['name', 'email']),
+            'user' => $user?->only(['name', 'email']),
         ]);
     }
 
@@ -43,7 +48,7 @@ class FirstLoginController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = $this->findUser($request->email, $request->token);
+        $user = $this->findUser('email', $request->email, $request->token);
 
         if (! $user) {
             throw ValidationException::withMessages([
@@ -63,9 +68,9 @@ class FirstLoginController extends Controller
     /**
      * Find the user the link was made for. It is void as soon as there is a password.
      */
-    private function findUser(mixed $email, string $token): ?User
+    private function findUser(string $column, mixed $value, string $token): ?User
     {
-        $user = User::whereNull('password')->firstWhere('email', $email);
+        $user = User::whereNull('password')->firstWhere($column, $value);
 
         return $user && Password::broker('first_login')->tokenExists($user, $token) ? $user : null;
     }

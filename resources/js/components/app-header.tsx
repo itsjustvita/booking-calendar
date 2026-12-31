@@ -9,7 +9,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Calendar, CheckSquare, LayoutGrid, List, Menu, Settings, Users } from 'lucide-react';
+import { BookImage, Calendar, CheckSquare, LayoutGrid, List, Menu, Settings, Users } from 'lucide-react';
 
 const mainNavItems: NavItem[] = [
     {
@@ -32,6 +32,11 @@ const mainNavItems: NavItem[] = [
         href: '/todos',
         icon: CheckSquare,
     },
+    {
+        title: 'Logbuch',
+        href: '/logbook',
+        icon: BookImage,
+    },
 ];
 
 const adminNavItems: NavItem[] = [
@@ -53,12 +58,13 @@ export function AppHeader() {
     const page = usePage<SharedData>();
     const { auth } = page.props;
     const getInitials = useInitials();
+    const isAdmin = auth?.user?.role === 'admin';
     return (
         <>
             <div className="border-b border-white/20 bg-white/10 backdrop-blur-lg">
                 <div className="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
-                    {/* Mobile Menu */}
-                    <div className="lg:hidden">
+                    {/* Mobile Menu. Administrators have more items, they need a wider screen for all of them in one row. */}
+                    <div className={isAdmin ? 'xl:hidden' : 'lg:hidden'}>
                         <Sheet>
                             <SheetTrigger asChild>
                                 <Button
@@ -87,7 +93,7 @@ export function AppHeader() {
                                                     <span>{item.title}</span>
                                                 </Link>
                                             ))}
-                                            {auth?.user?.role === 'admin' && (
+                                            {isAdmin && (
                                                 <>
                                                     <div className="mt-2 border-t border-white/20 pt-2">
                                                         <div className="mb-2 px-2 text-xs font-medium text-white/50">Administration</div>
@@ -112,7 +118,7 @@ export function AppHeader() {
                     </div>
 
                     {/* Desktop Navigation */}
-                    <NavigationMenu className="hidden lg:flex">
+                    <NavigationMenu className={cn('hidden', isAdmin ? 'xl:flex' : 'lg:flex')}>
                         <NavigationMenuList>
                             {mainNavItems.map((item) => (
                                 <NavigationMenuItem key={item.title}>
@@ -130,7 +136,7 @@ export function AppHeader() {
                                     </Link>
                                 </NavigationMenuItem>
                             ))}
-                            {auth?.user?.role === 'admin' &&
+                            {isAdmin &&
                                 adminNavItems.map((item) => (
                                     <NavigationMenuItem key={item.title}>
                                         <Link

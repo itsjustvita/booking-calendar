@@ -3,11 +3,16 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingOverviewController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LogbookCommentController;
+use App\Http\Controllers\LogbookController;
+use App\Http\Controllers\LogbookLikeController;
+use App\Http\Controllers\LogbookPhotoController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\TodoCommentController;
 use App\Http\Controllers\TodoController;
 use App\Http\Controllers\YearCalendarController;
 use App\Http\Middleware\LockBookings;
+use App\Models\LogbookPhoto;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -27,6 +32,16 @@ Route::middleware('auth')->group(function () {
         ->middlewareFor(['store', 'update'], LockBookings::class);
     Route::patch('/bookings/{booking}/confirm', [BookingController::class, 'confirm'])->name('bookings.confirm');
     Route::patch('/bookings/{booking}/reopen', [BookingController::class, 'reopen'])->name('bookings.reopen');
+
+    // Logbook routes
+    Route::resource('logbook', LogbookController::class)->only(['index', 'store', 'destroy'])->parameters(['logbook' => 'entry']);
+    Route::put('/logbook/{entry}/like', [LogbookLikeController::class, 'store'])->name('logbook.likes.store');
+    Route::delete('/logbook/{entry}/like', [LogbookLikeController::class, 'destroy'])->name('logbook.likes.destroy');
+    Route::post('/logbook/{entry}/comments', [LogbookCommentController::class, 'store'])->name('logbook.comments.store');
+    Route::delete('/logbook/comments/{logbookComment}', [LogbookCommentController::class, 'destroy'])->name('logbook.comments.destroy');
+    Route::get('/logbook/photos/{photo}/{size}', [LogbookPhotoController::class, 'show'])
+        ->whereIn('size', array_keys(LogbookPhoto::SIZES))
+        ->name('logbook.photos.show');
 
     // Todo routes
     Route::resource('todos', TodoController::class);

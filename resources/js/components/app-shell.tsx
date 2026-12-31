@@ -12,8 +12,10 @@ export function AppShell({ children, variant = 'header' }: AppShellProps) {
 
     if (variant === 'header') {
         return (
-            <div className="flex min-h-screen w-full flex-col dashboard-background relative">
-                <div className="dashboard-overlay"></div>
+            <div className="flex min-h-screen w-full flex-col">
+                <div className="dashboard-background">
+                    <div className="dashboard-overlay"></div>
+                </div>
                 <div className="relative z-10">{children}</div>
             </div>
         );

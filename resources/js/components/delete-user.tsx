@@ -17,7 +17,10 @@ import { useRef, type FormEvent } from 'react';
 
 export default function DeleteUser() {
     const { user } = usePage<SharedData>().props.auth;
-    const losses = user.role === 'admin' ? 'Buchungen, To-Dos, Kommentare und selbst angelegten Kategorien' : 'Buchungen, To-Dos und Kommentare';
+    const losses =
+        user.role === 'admin'
+            ? 'Buchungen, To-Dos, Logbucheinträge, Kommentare und selbst angelegten Kategorien'
+            : 'Buchungen, To-Dos, Logbucheinträge und Kommentare';
     const passwordInput = useRef<HTMLInputElement>(null);
     const { data, setData, delete: destroy, processing, reset, errors, clearErrors } = useForm({ password: '' });
 
