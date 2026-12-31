@@ -145,9 +145,10 @@ class User extends Authenticatable
      */
     public function createFirstLoginLink(): string
     {
+        // Mit der E-Mail-Adresse im Link hielten Spamfilter die Mail eher für Phishing.
         return route('first-login', [
             'token' => Password::broker('first_login')->createToken($this),
-            'email' => $this->email,
+            'user' => $this->id,
         ]);
     }
 
