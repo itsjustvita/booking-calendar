@@ -20,18 +20,21 @@ class NewPasswordController extends Controller
     /**
      * Show the password reset page.
      */
-    public function create(Request $request): Response
+    public function create(Request $request, string $token): Response
     {
+        $user = User::firstWhere('id', $request->query('user'));
+
         return Inertia::render('auth/reset-password', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
+            'token' => $token,
+            // Nur mit dem Schlüssel aus der E-Mail. Sonst könnte jeder zu einer Nummer die Adresse erfahren.
+            'email' => $user && Password::tokenExists($user, $token) ? $user->email : null,
         ]);
     }
 
     /**
      * Handle an incoming new password request.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
