@@ -183,13 +183,17 @@
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4) !important;
     }
 
-    /* Dashboard Background */
+    /*
+     * Dashboard Background
+     * Eine eigene Ebene, die stehen bleibt. iPhones kennen kein "background-attachment: fixed"
+     * und würden das Foto über die ganze Länge der Seite strecken.
+     */
     .dashboard-background {
+        @apply fixed inset-x-0 top-0 h-lvh;
         background-image: url('/dashboard-background.jpg');
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
-        background-attachment: fixed;
     }
 
     .dashboard-overlay {
