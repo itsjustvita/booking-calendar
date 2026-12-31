@@ -19,9 +19,12 @@ ARG VITE_APP_NAME
 RUN npm run build
 
 FROM php:8.4-fpm-alpine
-# Alles andere, was die App an PHP-Erweiterungen braucht (auch SQLite), ist im Image schon drin.
-RUN apk add --no-cache nginx sqlite su-exec supervisor \
-    && docker-php-ext-install opcache \
+# GD verkleinert die Fotos im Logbuch. Alles andere, was die App an PHP-Erweiterungen braucht (auch SQLite), ist im Image schon drin.
+RUN apk add --no-cache nginx sqlite su-exec supervisor libjpeg-turbo libpng \
+    && apk add --no-cache --virtual .gd-deps libjpeg-turbo-dev libpng-dev \
+    && docker-php-ext-configure gd --with-jpeg \
+    && docker-php-ext-install gd opcache \
+    && apk del .gd-deps \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && sed -i 's#^access.log = .*#access.log = /dev/null#' /usr/local/etc/php-fpm.d/docker.conf
 COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-app.ini"

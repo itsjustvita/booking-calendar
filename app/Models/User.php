@@ -72,6 +72,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The database removes the logbook entries along with their user, but only the model removes the files of the photos.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user): void {
+            $user->logbookEntries->each->delete();
+        });
+    }
+
+    /**
      * Get the user's bookings
      */
     public function bookings(): HasMany
@@ -101,6 +111,22 @@ class User extends Authenticatable
     public function todoComments(): HasMany
     {
         return $this->hasMany(TodoComment::class);
+    }
+
+    /**
+     * Get the user's entries in the logbook
+     */
+    public function logbookEntries(): HasMany
+    {
+        return $this->hasMany(LogbookEntry::class);
+    }
+
+    /**
+     * Get the user's comments in the logbook
+     */
+    public function logbookComments(): HasMany
+    {
+        return $this->hasMany(LogbookComment::class);
     }
 
     /**

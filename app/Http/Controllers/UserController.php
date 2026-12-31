@@ -24,7 +24,7 @@ class UserController extends Controller
     {
         // Noch nicht freigeschaltete Konten stehen oben.
         $users = User::with(['category'])
-            ->withCount(['bookings', 'createdTodos', 'todoComments', 'createdCategories'])
+            ->withCount(['bookings', 'createdTodos', 'todoComments', 'createdCategories', 'logbookEntries', 'logbookComments'])
             ->orderBy('is_active')
             ->orderBy('name')
             ->get()

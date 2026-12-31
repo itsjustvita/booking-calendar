@@ -10,14 +10,18 @@ const VISIBLE_FOR = 5000;
  */
 export function Toaster() {
     const { flash } = usePage();
-    const [toast, setToast] = useState<Toast | null>(null);
+    const [toast, setToast] = useState<Toast | null>(flash.toast ?? null);
 
-    // Every response brings a new flash object, also without a message. Those must not remove the visible one.
-    useEffect(() => {
-        if (flash.toast) {
-            setToast({ ...flash.toast });
-        }
-    }, [flash]);
+    // As long as the page stays the same, messages come with this event. In usePage(), the next change of the page can already have replaced them.
+    useEffect(
+        () =>
+            router.on('flash', ({ detail: { flash } }) => {
+                if (flash.toast) {
+                    setToast({ ...flash.toast });
+                }
+            }),
+        [],
+    );
 
     // Without this nothing at all would happen when a request gets lost, for example in a dead spot.
     useEffect(

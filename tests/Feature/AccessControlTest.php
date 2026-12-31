@@ -2,6 +2,10 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Booking;
+use App\Models\LogbookComment;
+use App\Models\LogbookEntry;
+use App\Models\LogbookLike;
+use App\Models\LogbookPhoto;
 use App\Models\Todo;
 use App\Models\TodoComment;
 use App\Models\User;
@@ -33,6 +37,10 @@ function protectedRequests(): Collection
         '{todo}' => ($todo = Todo::factory()->create())->id,
         '{comment}' => TodoComment::factory()->for($todo)->create()->id,
         '{category}' => UserCategory::factory()->create()->id,
+        '{entry}' => ($entry = LogbookEntry::factory()->create())->id,
+        '{logbookComment}' => LogbookComment::factory()->for($entry, 'entry')->create()->id,
+        '{photo}' => LogbookPhoto::factory()->for($entry, 'entry')->create()->id,
+        '{size}' => 'large',
         '{id}' => 1,
         '{hash}' => 'x',
     ];
@@ -107,6 +115,19 @@ it('zeigt bei To-Dos und Kommentaren nur die Namen der anderen Benutzer', functi
         ->toContain('Berta Beispiel')
         ->not->toContain('berta@example.com');
 })->with(['/todos', '/todos/{todo}']);
+
+it('zeigt im Logbuch nur die Namen der anderen Benutzer', function () {
+    $other = User::factory()->create(['name' => 'Berta Beispiel', 'email' => 'berta@example.com']);
+    $entry = LogbookEntry::factory()->for($other)->create();
+    LogbookComment::factory()->for($entry, 'entry')->for($other)->create();
+    LogbookLike::factory()->for($entry, 'entry')->for($other)->create();
+    $this->actingAs(User::factory()->create());
+
+    $list = json_encode($this->get('/logbook')->assertOk()->inertiaPage()['props']);
+    $entryAfterLike = $this->putJson("/logbook/{$entry->id}/like")->assertOk()->getContent();
+
+    expect([$list, $entryAfterLike])->each->toContain('Berta Beispiel')->not->toContain('berta@example.com');
+});
 
 it('übernimmt keine Rechte aus Formularen, die sie nicht vergeben dürfen', function (string $method, string $uri, array $data) {
     $this->travelTo('2026-12-30 18:00');

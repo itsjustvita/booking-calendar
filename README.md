@@ -24,6 +24,13 @@ A modern, intuitive cabin booking management system built with Laravel and React
 - **Overlap Prevention**: Smart validation to prevent booking conflicts
 - **Status Management**: Bookings are reserved until an admin confirms them. After that only admins can change them
 
+### 📸 Logbook
+
+- **Shared Photos**: Everybody who can log in shares photos from the cabin with a short text, up to 10 at a time
+- **Hearts and Comments**: Tap a photo twice to like it, or write something below it
+- **Private**: Photos are only delivered to logged-in users. The place where they were taken is removed before the upload
+- **Tidy**: Everybody can delete their own entries and comments, admins all of them
+
 ### 🎨 Modern UI/UX
 
 - **Responsive Design**: Works perfectly on desktop and mobile
@@ -54,7 +61,7 @@ A modern, intuitive cabin booking management system built with Laravel and React
 
 ### Prerequisites
 
-- PHP 8.4+
+- PHP 8.4+ with the GD extension
 - Node.js 22.13+
 - Composer
 - MySQL/SQLite

@@ -4,6 +4,7 @@ use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -39,6 +40,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Nach der Anmeldung geht es ins Logbuch und nicht zu dem, was die Seite zuletzt nachladen wollte: ein Foto oder ältere Einträge.
+        $exceptions->render(fn (AuthenticationException $exception, Request $request): ?RedirectResponse => $request->routeIs('logbook.*') && ! $request->expectsJson()
+            ? redirect()->setIntendedUrl(route('logbook.index'))->route('login')
+            : null);
+
         // Ein Recht kann wegfallen, während die Seite noch offen ist. Dann hilft der aktuelle Stand mehr als eine Fehlerseite.
         $exceptions->render(function (HttpException $exception, Request $request): ?RedirectResponse {
             if ($exception->getStatusCode() !== 403 || ! $request->inertia()) {

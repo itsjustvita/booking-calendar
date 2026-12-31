@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             UserCategoriesSeeder::class,
             BookingsSeeder::class,
             TodosSeeder::class,
+            LogbookSeeder::class,
         ]);
     }
 }
