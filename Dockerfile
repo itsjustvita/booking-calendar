@@ -19,7 +19,7 @@ ARG VITE_APP_NAME
 RUN npm run build
 
 FROM php:8.4-fpm-alpine
-# GD verkleinert die Fotos im Logbuch. Alles andere, was die App an PHP-Erweiterungen braucht (auch SQLite), ist im Image schon drin.
+# GD verkleinert die Fotos auf Hüttagram. Alles andere, was die App an PHP-Erweiterungen braucht (auch SQLite), ist im Image schon drin.
 RUN apk add --no-cache nginx sqlite su-exec supervisor libjpeg-turbo libpng \
     && apk add --no-cache --virtual .gd-deps libjpeg-turbo-dev libpng-dev \
     && docker-php-ext-configure gd --with-jpeg \

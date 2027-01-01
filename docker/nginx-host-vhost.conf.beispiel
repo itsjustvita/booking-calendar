@@ -25,7 +25,7 @@ server {
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
-    # Für die Fotos im Logbuch, so viel wie im nginx des Containers.
+    # Für die Fotos auf Hüttagram, so viel wie im nginx des Containers.
     client_max_body_size 55m;
 
     # Während eines Deploys ist der Container ein paar Sekunden weg. Diese Seite lädt sich selbst neu,

@@ -40,7 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        // Nach der Anmeldung geht es ins Logbuch und nicht zu dem, was die Seite zuletzt nachladen wollte: ein Foto oder ältere Einträge.
+        // Nach der Anmeldung geht es zu Hüttagram und nicht zu dem, was die Seite zuletzt nachladen wollte: ein Foto oder ältere Einträge.
         $exceptions->render(fn (AuthenticationException $exception, Request $request): ?RedirectResponse => $request->routeIs('logbook.*') && ! $request->expectsJson()
             ? redirect()->setIntendedUrl(route('logbook.index'))->route('login')
             : null);

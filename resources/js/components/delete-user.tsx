@@ -19,8 +19,8 @@ export default function DeleteUser() {
     const { user } = usePage<SharedData>().props.auth;
     const losses =
         user.role === 'admin'
-            ? 'Buchungen, To-Dos, Logbucheinträge, Kommentare und selbst angelegten Kategorien'
-            : 'Buchungen, To-Dos, Logbucheinträge und Kommentare';
+            ? 'Buchungen, To-Dos, Hüttagram-Einträge, Kommentare und selbst angelegten Kategorien'
+            : 'Buchungen, To-Dos, Hüttagram-Einträge und Kommentare';
     const passwordInput = useRef<HTMLInputElement>(null);
     const { data, setData, delete: destroy, processing, reset, errors, clearErrors } = useForm({ password: '' });
 

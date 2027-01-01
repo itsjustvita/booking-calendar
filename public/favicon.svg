@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <defs>
+        <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4270"/><stop offset="0.3" stop-color="#8a76a3"/><stop offset="0.55" stop-color="#f09f86"/><stop offset="0.8" stop-color="#ffcb94"/></linearGradient>
+        <linearGradient id="schnee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5fb"/><stop offset="1" stop-color="#aebadb"/></linearGradient>
+        <clipPath id="abendseite"><path d="M256 0h256v512H256z"/></clipPath>
+        <clipPath id="form"><rect width="512" height="512" rx="114"/></clipPath>
+    </defs>
+    <g clip-path="url(#form)">
+        <rect width="512" height="512" fill="url(#himmel)"/>
+        <path d="M346 84h50v120h-50z" fill="#53301f"/>
+        <rect x="334" y="62" width="74" height="32" rx="12" fill="#ffffff"/>
+        <path d="M92 240 L256 130 L420 240 V436 H92Z" fill="#91593a"/>
+        <path d="M92 240 L256 130 L420 240 V292 L256 182 L92 292Z" fill="#53301f" opacity=".45"/>
+        <path d="M50 292 L256 142 L462 292" fill="none" stroke="#53301f" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 268 L256 118 L462 268" fill="none" stroke="#ffffff" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 268 L256 118 L462 268" fill="none" stroke="#ffe4d5" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#abendseite)"/>
+        <rect x="124" y="304" width="62" height="62" rx="4" fill="#ffc94d"/>
+        <rect x="326" y="304" width="62" height="62" rx="4" fill="#ffc94d"/>
+        <path d="M214 440 V296 h84 V440Z" fill="#ffc94d"/>
+        <path d="M-10 440 Q256 408 522 440 V522 H-10Z" fill="url(#schnee)"/>
+    </g>
+</svg>

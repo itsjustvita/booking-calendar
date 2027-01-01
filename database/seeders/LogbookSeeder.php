@@ -64,6 +64,6 @@ class LogbookSeeder extends Seeder
             }
         }
 
-        $this->command->info(count($entries).' Einträge im Logbuch wurden erstellt.');
+        $this->command->info(count($entries).' Einträge auf Hüttagram wurden erstellt.');
     }
 }

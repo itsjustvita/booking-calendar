@@ -21,7 +21,7 @@ it('behält die Kennung der alten App, damit sie auf den Handys ersetzt und nich
 it('hat jedes Symbol in der angegebenen Größe', function () {
     $icons = $this->get('/manifest.json')->json('icons');
 
-    $actual = array_map(fn (array $icon): string => implode('x', array_slice(getimagesize(public_path($icon['src'])), 0, 2)), $icons);
+    $actual = array_map(fn (array $icon): string => implode('x', array_slice(getimagesize(public_path(parse_url($icon['src'], PHP_URL_PATH))), 0, 2)), $icons);
 
     expect($actual)->toBe(array_column($icons, 'sizes'))->toContain('192x192', '512x512');
 });

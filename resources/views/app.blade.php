@@ -13,8 +13,10 @@
 
         <title data-inertia>{{ config('app.name', 'Buchungskalender') }}</title>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        {{-- The number goes up with every new logo. Otherwise browsers would keep showing the old one for days. --}}
+        <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+        <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
         <link rel="manifest" href="/manifest.json">
         <meta name="theme-color" content="#1f2f2b">
         <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">

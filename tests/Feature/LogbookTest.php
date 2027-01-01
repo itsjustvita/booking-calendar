@@ -221,7 +221,7 @@ it('gibt Fotos nicht an Besucher ohne Anmeldung heraus, auch nicht über die Adr
     $this->get("/storage/{$photo->path('large')}")->assertForbidden();
 });
 
-it('führt nach der Anmeldung ins Logbuch, auch wenn die Seite zuletzt nur etwas nachladen wollte', function (string $url) {
+it('führt nach der Anmeldung zu Hüttagram, auch wenn die Seite zuletzt nur etwas nachladen wollte', function (string $url) {
     $photo = LogbookPhoto::factory()->create();
     $user = User::factory()->create();
 
