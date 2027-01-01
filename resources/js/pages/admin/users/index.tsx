@@ -200,8 +200,8 @@ function DeleteUserDialog({ dialog: { view: user, isOpen, close } }: { dialog: D
         user.created_todos_count && `${formatCount(user.created_todos_count, 'To-Do', 'To-Dos')} mit allen Kommentaren`,
         user.todo_comments_count && `${formatCount(user.todo_comments_count, 'Kommentar', 'Kommentare')} mit allen Antworten`,
         user.logbook_entries_count &&
-            `${formatCount(user.logbook_entries_count, 'Logbucheintrag', 'Logbucheinträge')} mit allen Fotos und Kommentaren`,
-        user.logbook_comments_count && `${formatCount(user.logbook_comments_count, 'Kommentar', 'Kommentare')} im Logbuch`,
+            `${formatCount(user.logbook_entries_count, 'Eintrag', 'Einträge')} auf Hüttagram mit allen Fotos und Kommentaren`,
+        user.logbook_comments_count && `${formatCount(user.logbook_comments_count, 'Kommentar', 'Kommentare')} auf Hüttagram`,
         user.created_categories_count &&
             `${formatCount(user.created_categories_count, 'Kategorie', 'Kategorien')}, auch bei den Benutzern, die sie haben`,
     ].filter(Boolean);
@@ -228,7 +228,7 @@ function DeleteUserDialog({ dialog: { view: user, isOpen, close } }: { dialog: D
                     <DialogDescription>
                         {belongings.length > 0
                             ? `Mit dem Konto von ${user.name} wird endgültig gelöscht:`
-                            : `Das Konto von ${user.name} wird endgültig gelöscht. Es gehören keine Buchungen, To-Dos, Logbucheinträge oder Kategorien dazu.`}
+                            : `Das Konto von ${user.name} wird endgültig gelöscht. Es gehören keine Buchungen, To-Dos, Hüttagram-Einträge oder Kategorien dazu.`}
                     </DialogDescription>
                 </DialogHeader>
 

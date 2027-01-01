@@ -116,7 +116,7 @@ it('zeigt bei To-Dos und Kommentaren nur die Namen der anderen Benutzer', functi
         ->not->toContain('berta@example.com');
 })->with(['/todos', '/todos/{todo}']);
 
-it('zeigt im Logbuch nur die Namen der anderen Benutzer', function () {
+it('zeigt auf Hüttagram nur die Namen der anderen Benutzer', function () {
     $other = User::factory()->create(['name' => 'Berta Beispiel', 'email' => 'berta@example.com']);
     $entry = LogbookEntry::factory()->for($other)->create();
     LogbookComment::factory()->for($entry, 'entry')->for($other)->create();

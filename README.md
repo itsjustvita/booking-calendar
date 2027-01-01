@@ -24,7 +24,9 @@ A modern, intuitive cabin booking management system built with Laravel and React
 - **Overlap Prevention**: Smart validation to prevent booking conflicts
 - **Status Management**: Bookings are reserved until an admin confirms them. After that only admins can change them
 
-### 📸 Logbook
+### 📸 Hüttagram
+
+The photo page. In the code it is called logbook.
 
 - **Shared Photos**: Everybody who can log in shares photos from the cabin with a short text, up to 10 at a time
 - **Hearts and Comments**: Tap a photo twice to like it, or write something below it

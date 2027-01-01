@@ -43,7 +43,7 @@ class LogbookController extends Controller
         });
 
         return redirect()->route('logbook.index')
-            ->with('success', 'Ihr Eintrag steht jetzt im Logbuch.');
+            ->with('success', 'Ihr Eintrag steht jetzt auf Hüttagram.');
     }
 
     /**

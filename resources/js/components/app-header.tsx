@@ -9,7 +9,7 @@ import { useInitials } from '@/hooks/use-initials';
 import { cn } from '@/lib/utils';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookImage, Calendar, CheckSquare, LayoutGrid, List, Menu, Settings, Users } from 'lucide-react';
+import { Calendar, Camera, CheckSquare, LayoutGrid, List, Menu, Settings, Users } from 'lucide-react';
 
 const mainNavItems: NavItem[] = [
     {
@@ -33,9 +33,9 @@ const mainNavItems: NavItem[] = [
         icon: CheckSquare,
     },
     {
-        title: 'Logbuch',
+        title: 'Hüttagram',
         href: '/logbook',
-        icon: BookImage,
+        icon: Camera,
     },
 ];
 

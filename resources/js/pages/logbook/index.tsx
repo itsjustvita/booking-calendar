@@ -7,7 +7,7 @@ import { photoUrl } from '@/lib/logbook';
 import { cn, formatCount } from '@/lib/utils';
 import { type LogbookEntry } from '@/types';
 import { Head, InfiniteScroll } from '@inertiajs/react';
-import { GalleryVertical, Grid3x3, Images, LoaderCircle } from 'lucide-react';
+import { Camera, GalleryVertical, Grid3x3, Images, LoaderCircle } from 'lucide-react';
 import { useLayoutEffect, useState } from 'react';
 
 interface View {
@@ -28,8 +28,8 @@ export default function LogbookIndex({ entries }: { entries: { data: LogbookEntr
 
     return (
         <AppLayout>
-            <Head title="Logbuch" />
-            <PageHeader title="Logbuch">
+            <Head title="Hüttagram" />
+            <PageHeader title="Hüttagram" icon={Camera}>
                 {entries.data.length > 0 && (
                     <Button
                         variant="glass"
@@ -45,7 +45,7 @@ export default function LogbookIndex({ entries }: { entries: { data: LogbookEntr
             </PageHeader>
 
             {entries.data.length === 0 && (
-                <p className="glass-text py-8 text-center">Das Logbuch ist noch leer. Teilen Sie das erste Foto von der Hütte.</p>
+                <p className="glass-text py-8 text-center">Auf Hüttagram gibt es noch nichts zu sehen. Teilen Sie das erste Foto von der Hütte.</p>
             )}
 
             <div>
